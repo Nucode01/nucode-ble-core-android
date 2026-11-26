@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+    core 와 같이 권한을 선언하지 않는다. 앱이 선언한다.
+      Android 12(API 31)+   BLUETOOTH_ADVERTISE(광고), BLUETOOTH_CONNECT(GATT 서버)
+      Android 11(API 30)-   BLUETOOTH · BLUETOOTH_ADMIN (maxSdkVersion="30"). 위치 권한은 필요 없다
+    백그라운드에서 서버를 살려 두려면 앱이 포그라운드 서비스를 띄운다.
+    -->
+
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+
+</manifest>

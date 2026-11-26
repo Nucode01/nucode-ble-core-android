@@ -3,4 +3,4 @@
 jdk:
   - openjdk17
 install:
-  - ./gradlew --no-daemon :core:publishToMavenLocal
+  - ./gradlew --no-daemon :core:publishToMavenLocal :peripheral:publishToMavenLocal

@@ -1,0 +1,155 @@
+# nucode BLE Peripheral Kotlin-public API (JVM member signatures)
+CONSTRUCTOR public kr.co.nucode.ble.peripheral.AdvertiseRequest() throws=
+CONSTRUCTOR public kr.co.nucode.ble.peripheral.AdvertiseRequest(java.util.List<kr.co.nucode.ble.BleUuid>,boolean,boolean,java.util.Map<java.lang.Integer, byte[]>,java.util.Map<kr.co.nucode.ble.BleUuid, byte[]>,boolean) throws=
+CONSTRUCTOR public kr.co.nucode.ble.peripheral.AdvertisingState$Advertising(kr.co.nucode.ble.peripheral.AdvertiseRequest) throws=
+CONSTRUCTOR public kr.co.nucode.ble.peripheral.AdvertisingState$Idle(kr.co.nucode.ble.BleFailure) throws=
+CONSTRUCTOR public kr.co.nucode.ble.peripheral.BlePeripheralConfig() throws=
+CONSTRUCTOR public kr.co.nucode.ble.peripheral.BlePeripheralConfig(long,int) throws=
+CONSTRUCTOR public kr.co.nucode.ble.peripheral.NotifyResult(java.util.List<kr.co.nucode.ble.peripheral.CentralId>,java.util.Map<kr.co.nucode.ble.peripheral.CentralId, kr.co.nucode.ble.BleFailure>) throws=
+FIELD public static final enum kr.co.nucode.ble.peripheral.ValueScope kr.co.nucode.ble.peripheral.ValueScope.PerCentral
+FIELD public static final enum kr.co.nucode.ble.peripheral.ValueScope kr.co.nucode.ble.peripheral.ValueScope.Shared
+FIELD public static final int kr.co.nucode.ble.peripheral.LocalCharacteristic.MAX_ATTRIBUTE_BYTES
+FIELD public static final kr.co.nucode.ble.peripheral.LocalCharacteristic$Companion kr.co.nucode.ble.peripheral.LocalCharacteristic.Companion
+FIELD public static final kr.co.nucode.ble.peripheral.LocalDescriptor$Companion kr.co.nucode.ble.peripheral.LocalDescriptor.Companion
+FIELD public static final kr.co.nucode.ble.peripheral.PeripheralFailureCodes kr.co.nucode.ble.peripheral.PeripheralFailureCodes.INSTANCE
+FIELD public static final kr.co.nucode.ble.peripheral.android.AndroidBlePeripheralFactory kr.co.nucode.ble.peripheral.android.AndroidBlePeripheralFactory.INSTANCE
+METHOD public abstract <> java.lang.Object kr.co.nucode.ble.peripheral.BlePeripheral.addService(kr.co.nucode.ble.peripheral.LocalService,kotlin.coroutines.Continuation<? super kotlin.Unit>) throws=
+METHOD public abstract <> java.lang.Object kr.co.nucode.ble.peripheral.BlePeripheral.notify-Hx1I9gE(kr.co.nucode.ble.peripheral.LocalCharacteristicRef,byte[],java.lang.String,kotlin.coroutines.Continuation<? super kr.co.nucode.ble.peripheral.NotifyResult>) throws=
+METHOD public abstract <> java.lang.Object kr.co.nucode.ble.peripheral.BlePeripheral.removeAllServices(kotlin.coroutines.Continuation<? super kotlin.Unit>) throws=
+METHOD public abstract <> java.lang.Object kr.co.nucode.ble.peripheral.BlePeripheral.removeService-VSTba2I(java.util.UUID,kotlin.coroutines.Continuation<? super kotlin.Unit>) throws=
+METHOD public abstract <> java.lang.Object kr.co.nucode.ble.peripheral.BlePeripheral.setValue-Hx1I9gE(kr.co.nucode.ble.peripheral.LocalCharacteristicRef,byte[],java.lang.String,kotlin.coroutines.Continuation<? super kotlin.Unit>) throws=
+METHOD public abstract <> java.lang.Object kr.co.nucode.ble.peripheral.BlePeripheral.startAdvertising(kr.co.nucode.ble.peripheral.AdvertiseRequest,kotlin.coroutines.Continuation<? super kotlin.Unit>) throws=
+METHOD public abstract <> java.lang.Object kr.co.nucode.ble.peripheral.BlePeripheral.stopAdvertising(kotlin.coroutines.Continuation<? super kotlin.Unit>) throws=
+METHOD public abstract <> kotlinx.coroutines.flow.Flow<kr.co.nucode.ble.peripheral.PeripheralEvent> kr.co.nucode.ble.peripheral.BlePeripheral.getEvents() throws=
+METHOD public abstract <> kotlinx.coroutines.flow.StateFlow<java.util.List<kr.co.nucode.ble.peripheral.KnownCentral>> kr.co.nucode.ble.peripheral.BlePeripheral.getCentrals() throws=
+METHOD public abstract <> kotlinx.coroutines.flow.StateFlow<java.util.List<kr.co.nucode.ble.peripheral.LocalService>> kr.co.nucode.ble.peripheral.BlePeripheral.getServices() throws=
+METHOD public abstract <> kotlinx.coroutines.flow.StateFlow<kr.co.nucode.ble.AdapterState> kr.co.nucode.ble.peripheral.BlePeripheral.getAdapterState() throws=
+METHOD public abstract <> kotlinx.coroutines.flow.StateFlow<kr.co.nucode.ble.peripheral.AdvertisingState> kr.co.nucode.ble.peripheral.BlePeripheral.getAdvertisingState() throws=
+METHOD public abstract <> void kr.co.nucode.ble.peripheral.BlePeripheral.close() throws=
+METHOD public final <> boolean kr.co.nucode.ble.peripheral.AdvertiseRequest.getConnectable() throws=
+METHOD public final <> boolean kr.co.nucode.ble.peripheral.AdvertiseRequest.getIncludeDeviceName() throws=
+METHOD public final <> boolean kr.co.nucode.ble.peripheral.AdvertiseRequest.getIncludeTxPowerLevel() throws=
+METHOD public final <> boolean kr.co.nucode.ble.peripheral.PeripheralEvent$Write.getWithResponse() throws=
+METHOD public final <> byte[] kr.co.nucode.ble.peripheral.LocalCharacteristic.getValue() throws=
+METHOD public final <> byte[] kr.co.nucode.ble.peripheral.LocalDescriptor.getValue() throws=
+METHOD public final <> byte[] kr.co.nucode.ble.peripheral.PeripheralEvent$Write.getValue() throws=
+METHOD public final <> int kr.co.nucode.ble.peripheral.BlePeripheralConfig.getEventBufferCapacity() throws=
+METHOD public final <> int kr.co.nucode.ble.peripheral.KnownCentral.getMaxNotifyLength() throws=
+METHOD public final <> int kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.component4() throws=
+METHOD public final <> int kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.getStatus() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.CentralId.getValue() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.KnownCentral.getId-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Connected.component1-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Connected.getCentral-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Disconnected.component1-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Disconnected.getCentral-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.component1-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.getCentral-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Read.component1-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Read.getCentral-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Subscribed.component1-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Subscribed.getCentral-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Unsubscribed.component1-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Unsubscribed.getCentral-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralEvent$Write.getCentral-UOzoQaM() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getADVERTISING_ALREADY_RUNNING-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getADVERTISING_DATA_TOO_LARGE-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getADVERTISING_START_FAILED-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getADVERTISING_STOPPED_BY_ADAPTER-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getADVERTISING_TOO_MANY_ADVERTISERS-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getADVERTISING_UNSUPPORTED-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getCENTRAL_NOT_CONNECTED-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getDUPLICATE_LOCAL_ATTRIBUTE-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getINVALID_VALUE_SCOPE-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getLOCAL_ATTRIBUTE_NOT_FOUND-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getNOTIFY_FAILED-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getNOT_SUBSCRIBED-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getPERIPHERAL_CLOSED-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getSERVICE_ADD_FAILED-L9ILcWU() throws=
+METHOD public final <> java.lang.String kr.co.nucode.ble.peripheral.PeripheralFailureCodes.getUNSUPPORTED_DESCRIPTOR-L9ILcWU() throws=
+METHOD public final <> java.util.List<kr.co.nucode.ble.BleUuid> kr.co.nucode.ble.peripheral.AdvertiseRequest.getServiceUuids() throws=
+METHOD public final <> java.util.List<kr.co.nucode.ble.peripheral.CentralId> kr.co.nucode.ble.peripheral.NotifyResult.getSentTo() throws=
+METHOD public final <> java.util.List<kr.co.nucode.ble.peripheral.LocalCharacteristic> kr.co.nucode.ble.peripheral.LocalService.getCharacteristics() throws=
+METHOD public final <> java.util.List<kr.co.nucode.ble.peripheral.LocalDescriptor> kr.co.nucode.ble.peripheral.LocalCharacteristic.getDescriptors() throws=
+METHOD public final <> java.util.Map<java.lang.Integer, byte[]> kr.co.nucode.ble.peripheral.AdvertiseRequest.getManufacturerData() throws=
+METHOD public final <> java.util.Map<kr.co.nucode.ble.BleUuid, byte[]> kr.co.nucode.ble.peripheral.AdvertiseRequest.getServiceData() throws=
+METHOD public final <> java.util.Map<kr.co.nucode.ble.peripheral.CentralId, kr.co.nucode.ble.BleFailure> kr.co.nucode.ble.peripheral.NotifyResult.getFailed() throws=
+METHOD public final <> java.util.Set<kr.co.nucode.ble.CharacteristicProperty> kr.co.nucode.ble.peripheral.LocalCharacteristic.getProperties() throws=
+METHOD public final <> java.util.Set<kr.co.nucode.ble.peripheral.LocalCharacteristicRef> kr.co.nucode.ble.peripheral.KnownCentral.getSubscriptions() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.LocalCharacteristic.getUuid-YZPGo4Q() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.LocalCharacteristicRef.getCharacteristicUuid-YZPGo4Q() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.LocalCharacteristicRef.getServiceUuid-YZPGo4Q() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.LocalDescriptor$Companion.getPRESENTATION_FORMAT_UUID-YZPGo4Q() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.LocalDescriptor$Companion.getUSER_DESCRIPTION_UUID-YZPGo4Q() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.LocalDescriptor.getUuid-YZPGo4Q() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.LocalService.getUuid-YZPGo4Q() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.component3-Y6DGKaI() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.getDescriptor-Y6DGKaI() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.PeripheralEvent$ServiceRestoreFailed.component1-YZPGo4Q() throws=
+METHOD public final <> java.util.UUID kr.co.nucode.ble.peripheral.PeripheralEvent$ServiceRestoreFailed.getServiceUuid-YZPGo4Q() throws=
+METHOD public final <> kotlin.jvm.functions.Function1<kr.co.nucode.ble.peripheral.CentralId, byte[]> kr.co.nucode.ble.peripheral.LocalCharacteristic.getOnRead() throws=
+METHOD public final <> kr.co.nucode.ble.BleFailure kr.co.nucode.ble.peripheral.AdvertisingState$Idle.component1() throws=
+METHOD public final <> kr.co.nucode.ble.BleFailure kr.co.nucode.ble.peripheral.AdvertisingState$Idle.getLastFailure() throws=
+METHOD public final <> kr.co.nucode.ble.BleFailure kr.co.nucode.ble.peripheral.PeripheralEvent$ServiceRestoreFailed.component2() throws=
+METHOD public final <> kr.co.nucode.ble.BleFailure kr.co.nucode.ble.peripheral.PeripheralEvent$ServiceRestoreFailed.getFailure() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.AdvertiseRequest kr.co.nucode.ble.peripheral.AdvertisingState$Advertising.component1() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.AdvertiseRequest kr.co.nucode.ble.peripheral.AdvertisingState$Advertising.getRequest() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.AdvertisingState$Advertising kr.co.nucode.ble.peripheral.AdvertisingState$Advertising.copy(kr.co.nucode.ble.peripheral.AdvertiseRequest) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.AdvertisingState$Idle kr.co.nucode.ble.peripheral.AdvertisingState$Idle.copy(kr.co.nucode.ble.BleFailure) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.BlePeripheral kr.co.nucode.ble.peripheral.android.AndroidBlePeripheralFactory.create(android.content.Context,kr.co.nucode.ble.peripheral.BlePeripheralConfig) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.component2() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.getCharacteristic() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$Read.component2() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$Read.getCharacteristic() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$Subscribed.component2() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$Subscribed.getCharacteristic() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$Unsubscribed.component2() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$Unsubscribed.getCharacteristic() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$Write.getCharacteristic() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalDescriptor kr.co.nucode.ble.peripheral.LocalDescriptor$Companion.presentationFormat(byte[]) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.LocalDescriptor kr.co.nucode.ble.peripheral.LocalDescriptor$Companion.userDescription(java.lang.String) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.PeripheralEvent$Connected kr.co.nucode.ble.peripheral.PeripheralEvent$Connected.copy--peCMoU(java.lang.String) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.PeripheralEvent$Disconnected kr.co.nucode.ble.peripheral.PeripheralEvent$Disconnected.copy--peCMoU(java.lang.String) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.copy-EgwtPBY(java.lang.String,kr.co.nucode.ble.peripheral.LocalCharacteristicRef,java.util.UUID,int) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.PeripheralEvent$Read kr.co.nucode.ble.peripheral.PeripheralEvent$Read.copy-7jI8HVg(java.lang.String,kr.co.nucode.ble.peripheral.LocalCharacteristicRef) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.PeripheralEvent$ServiceRestoreFailed kr.co.nucode.ble.peripheral.PeripheralEvent$ServiceRestoreFailed.copy-VSTba2I(java.util.UUID,kr.co.nucode.ble.BleFailure) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.PeripheralEvent$Subscribed kr.co.nucode.ble.peripheral.PeripheralEvent$Subscribed.copy-7jI8HVg(java.lang.String,kr.co.nucode.ble.peripheral.LocalCharacteristicRef) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.PeripheralEvent$Unsubscribed kr.co.nucode.ble.peripheral.PeripheralEvent$Unsubscribed.copy-7jI8HVg(java.lang.String,kr.co.nucode.ble.peripheral.LocalCharacteristicRef) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.ValueScope kr.co.nucode.ble.peripheral.LocalCharacteristic.getValueScope() throws=
+METHOD public final <> long kr.co.nucode.ble.peripheral.BlePeripheralConfig.getOperationTimeoutMillis() throws=
+METHOD public static <> boolean kr.co.nucode.ble.peripheral.CentralId.equals-impl(java.lang.String,java.lang.Object) throws=
+METHOD public static <> int kr.co.nucode.ble.peripheral.CentralId.hashCode-impl(java.lang.String) throws=
+METHOD public static <> java.lang.String kr.co.nucode.ble.peripheral.CentralId.constructor-impl(java.lang.String) throws=
+METHOD public static <> java.lang.String kr.co.nucode.ble.peripheral.CentralId.toString-impl(java.lang.String) throws=
+METHOD public static <> kotlin.enums.EnumEntries<kr.co.nucode.ble.peripheral.ValueScope> kr.co.nucode.ble.peripheral.ValueScope.getEntries() throws=
+METHOD public static <> kr.co.nucode.ble.peripheral.ValueScope kr.co.nucode.ble.peripheral.ValueScope.valueOf(java.lang.String) throws=
+METHOD public static <> kr.co.nucode.ble.peripheral.ValueScope[] kr.co.nucode.ble.peripheral.ValueScope.values() throws=
+METHOD public static final <> boolean kr.co.nucode.ble.peripheral.CentralId.equals-impl0(java.lang.String,java.lang.String) throws=
+TYPE public abstract interface kr.co.nucode.ble.peripheral.AdvertisingState extends=- implements=
+TYPE public abstract interface kr.co.nucode.ble.peripheral.BlePeripheral extends=- implements=java.io.Closeable
+TYPE public abstract interface kr.co.nucode.ble.peripheral.PeripheralEvent extends=- implements=
+TYPE public final kr.co.nucode.ble.peripheral.AdvertiseRequest extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.BlePeripheralConfig extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.CentralId extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.KnownCentral extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.LocalCharacteristic extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.LocalCharacteristicRef extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.LocalDescriptor extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.LocalService extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.NotifyResult extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.PeripheralFailureCodes extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.ValueScope extends=java.lang.Enum<kr.co.nucode.ble.peripheral.ValueScope> implements=
+TYPE public final kr.co.nucode.ble.peripheral.android.AndroidBlePeripheralFactory extends=java.lang.Object implements=
+TYPE public static final kr.co.nucode.ble.peripheral.AdvertisingState$Advertising extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.AdvertisingState
+TYPE public static final kr.co.nucode.ble.peripheral.AdvertisingState$Idle extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.AdvertisingState
+TYPE public static final kr.co.nucode.ble.peripheral.BlePeripheral$DefaultImpls extends=java.lang.Object implements=
+TYPE public static final kr.co.nucode.ble.peripheral.LocalCharacteristic$Companion extends=java.lang.Object implements=
+TYPE public static final kr.co.nucode.ble.peripheral.LocalDescriptor$Companion extends=java.lang.Object implements=
+TYPE public static final kr.co.nucode.ble.peripheral.PeripheralEvent$Connected extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.PeripheralEvent
+TYPE public static final kr.co.nucode.ble.peripheral.PeripheralEvent$Disconnected extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.PeripheralEvent
+TYPE public static final kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.PeripheralEvent
+TYPE public static final kr.co.nucode.ble.peripheral.PeripheralEvent$Read extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.PeripheralEvent
+TYPE public static final kr.co.nucode.ble.peripheral.PeripheralEvent$ServiceRestoreFailed extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.PeripheralEvent
+TYPE public static final kr.co.nucode.ble.peripheral.PeripheralEvent$Subscribed extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.PeripheralEvent
+TYPE public static final kr.co.nucode.ble.peripheral.PeripheralEvent$Unsubscribed extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.PeripheralEvent
+TYPE public static final kr.co.nucode.ble.peripheral.PeripheralEvent$Write extends=java.lang.Object implements=kr.co.nucode.ble.peripheral.PeripheralEvent

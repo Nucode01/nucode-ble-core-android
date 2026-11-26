@@ -21,5 +21,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "nucode_ble_core"
 include(":core")
+include(":peripheral")
 include(":sample")
  

@@ -7,6 +7,18 @@
 
 좌표는 `com.github.Nucode01:nucode-ble-core-android:0.8.0` 입니다. JitPack 빌드를 확인한 버전은 0.3.0, 0.3.1, 0.4.0, 0.5.0 입니다. 0.2.x 태그는 JitPack 에서 빌드해 보지 않았습니다.
 
+라이브러리는 모듈 두 개(central `ble-core`, peripheral `ble-peripheral`)로 나뉩니다. `ble-peripheral` 이 든 첫 릴리스부터 좌표는 두 가지입니다.
+
+| 좌표 | 받는 것 | 쓰는 경우 |
+| --- | --- | --- |
+| `com.github.Nucode01:nucode-ble-core-android:<버전>` | 두 모듈 묶음 | 지금 쓰는 좌표 그대로. peripheral 도 쓰는 앱 |
+| `com.github.Nucode01.nucode-ble-core-android:ble-core:<버전>` | central 모듈만 | central 만 쓰고 peripheral 코드를 받지 않으려는 앱 |
+| `com.github.Nucode01.nucode-ble-core-android:ble-peripheral:<버전>` | peripheral 모듈(central 모듈을 함께 받습니다) | 모듈별로 고르는 앱 |
+
+묶음 좌표를 써도 권한은 늘지 않습니다. 라이브러리 매니페스트는 권한을 선언하지 않고, 앱이 선언한 것만 씁니다.
+
+<!-- 모듈별 좌표의 groupId 는 JitPack 문서의 다중 모듈 규칙을 따른 것입니다. ble-peripheral 이 든 첫 릴리스의 JitPack 빌드로 확인하고, 다르면 이 표를 고칩니다. -->
+
 ## 2.2 앱에 추가하기
 
 ```kotlin
@@ -27,6 +39,15 @@ dependencies {
 }
 ```
 
+central 만 쓰는 앱이 모듈별 좌표로 받을 때입니다(`ble-peripheral` 이 든 첫 릴리스부터).
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation("com.github.Nucode01.nucode-ble-core-android:ble-core:<버전>")
+}
+```
+
 Gradle 이 `Could not resolve com.github.Nucode01:nucode-ble-core-android` 로 실패하면 저장소 목록에 `https://jitpack.io` 가 있는지, 태그 이름이 맞는지 확인하세요. JitPack 은 태그를 처음 요청받을 때 빌드하므로 첫 해석은 몇 분 걸릴 수 있습니다.
 
 ### 로컬 Maven 으로 쓰기 (대안)
@@ -37,7 +58,8 @@ Gradle 이 `Could not resolve com.github.Nucode01:nucode-ble-core-android` 로 �
 ./gradlew :core:publishReleasePublicationToMavenLocal
 ```
 
-`~/.m2/repository/kr/co/nucode/ble-core/<버전>/` 에 aar · sources.jar · pom · module 이 생깁니다. 로컬 좌표는 `kr.co.nucode:ble-core:<버전>` 입니다. 이 명령을 실행한 컴퓨터에서만 받을 수 있습니다.
+`~/.m2/repository/kr/co/nucode/ble-core/<버전>/` 에 aar · sources.jar · pom · module 이 생깁니다. 로컬 좌표는 `kr.co.nucode:ble-core:<버전>` 입니다.
+peripheral 모듈은 `./gradlew :peripheral:publishReleasePublicationToMavenLocal` 로 배포하고 로컬 좌표는 `kr.co.nucode:ble-peripheral:<버전>` 입니다. 이 명령을 실행한 컴퓨터에서만 받을 수 있습니다.
 앱의 `settings.gradle.kts` 저장소 목록 맨 앞에 `mavenLocal()` 을 더하면 로컬 것을 먼저 씁니다.
 
 ## 2.3 권한
@@ -114,3 +136,30 @@ fun adapterMessage(state: AdapterState): String? = when (state) {
 > (2) `startScan` · `connect` · `read` · `write` · `subscribe` 를 호출한 첫머리.
 > 그래서 권한을 받은 직후 `adapterState.first { it == AdapterState.Ready }` 로 기다리면 영원히 기다릴 수 있습니다.
 > 권한 결과를 받으면 곧바로 `startScan` 같은 명령을 부르세요. 그 호출이 상태를 다시 판정하고, 여전히 안 되면 `PERMISSION_DENIED` 를 던집니다.
+
+## 2.4 peripheral 모듈
+
+폰이 광고를 내고 GATT 서버를 여는 `BlePeripheral` 은 peripheral 모듈에 있습니다. 위의 묶음 좌표나 `ble-peripheral` 모듈 좌표로 받습니다.
+사용법은 [레시피: 폰을 peripheral 로 쓰기](recipes/peripheral.md)에 있습니다.
+
+peripheral 모듈 매니페스트도 권한을 선언하지 않습니다. 앱이 선언합니다. central 권한과 함께 쓰는 앱이면 아래 줄을 더합니다.
+
+```xml
+<!-- app/src/main/AndroidManifest.xml (앱) -->
+<uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+```
+
+peripheral 모듈은 central 과 다른 기준으로 판정합니다. 결과는 `BlePeripheral.adapterState` 로 나오고 `BleClient.adapterState` 와 다를 수 있습니다.
+
+| 기기 API 레벨 | 광고에 필요한 것 | GATT 서버에 필요한 것 | 런타임에 요청할 것 |
+| --- | --- | --- | --- |
+| 31 이상 (앱 targetSdk 31 이상) | `BLUETOOTH_ADVERTISE` | `BLUETOOTH_CONNECT` | 쓰는 것 |
+| 24 ~ 30 (또는 31 이상인데 targetSdk 30 이하) | `BLUETOOTH`, `BLUETOOTH_ADMIN` 선언 | `BLUETOOTH`, `BLUETOOTH_ADMIN` 선언 | 없음 |
+
+- 위치 권한은 필요 없습니다.
+- 필요한 선언이 빠지면 `Unauthorized(canRequest = false)`, 선언은 됐는데 허용이 안 됐으면 `Unauthorized(canRequest = true)` 입니다. central 과 같은 규칙입니다.
+- targetSdk 30 이하 앱은 `BLUETOOTH` · `BLUETOOTH_ADMIN` 을 `maxSdkVersion` **없이** 선언합니다(2.3 과 같은 이유).

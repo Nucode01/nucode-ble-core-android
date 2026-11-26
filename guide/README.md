@@ -2,6 +2,7 @@
 
 이 문서는 nucode BLE Core 를 처음 보는 Android 개발자가 이 가이드만 따라 해서 앱에 붙일 수 있도록 쓴 안내서입니다.
 설치부터 스캔 · 연결 · 읽기 · 쓰기 · 알림 수신 · 실패 처리 · 화면 연동까지 순서대로 다룹니다.
+폰을 peripheral 로 쓰는 별도 모듈은 [레시피: 폰을 peripheral 로 쓰기](recipes/peripheral.md)에 있습니다.
 
 > **예시 코드에 대해.** 이 문서의 Kotlin 예시는
 > [`sample/.../GuideSnippets.kt`](../sample/src/main/kotlin/kr/co/nucode/ble/sample/GuideSnippets.kt)와
@@ -21,6 +22,7 @@
 | [레시피: 연결 유지 · 여러 기기 · 본딩](recipes/connection.md) | 5.9 끊김·블루투스 off/on 넘기기 · 5.10 여러 기기 · 5.11 본딩 |
 | [레시피: 실패 처리 · 진단 · 스냅샷](recipes/errors-diagnostics.md) | 5.12 실패 처리 패턴 · 5.13 진단 로그 · 5.14 스냅샷 |
 | [레시피: 앱 구조에 넣기](recipes/app-integration.md) | 5.15 ViewModel + Compose · 5.16 수명과 `close()` |
+| [레시피: 폰을 peripheral 로 쓰기](recipes/peripheral.md) | 5.17 권한 · 5.18 서비스 등록과 광고 · 5.19 받은 요청 · 5.20 notify · 5.21 닫기 · 한계 |
 | [문제 해결과 한계](troubleshooting.md) | 6 자주 틀리는 것 / FAQ · 7 한계와 검증 범위 |
 
 처음이면 이 페이지의 소개와 빠른 시작 → 설치 → 핵심 개념 → 필요한 레시피 순서로 읽으세요.
@@ -30,7 +32,9 @@
 
 ### 무엇인가
 
-nucode BLE Core 는 Android 앱이 BLE 기기(peripheral)에 **central** 로 붙을 때 쓰는 Kotlin 라이브러리입니다.
+nucode BLE Core 는 Android 앱의 BLE 를 코루틴 API 로 다루는 Kotlin 라이브러리입니다. 모듈 두 개로 나뉩니다.
+central 모듈(`ble-core`)은 앱이 BLE 기기(peripheral)에 **central** 로 붙을 때 씁니다. 이 가이드는 5.17~5.21 을 빼면 central 모듈을 다룹니다.
+peripheral 모듈(`ble-peripheral`)은 폰이 광고를 내고 GATT 서버를 열어 다른 기기가 폰에 붙게 할 때 씁니다([레시피](recipes/peripheral.md)).
 Android 의 `BluetoothGatt` 를 직접 쓰면 한 번에 GATT 작업 하나만 보낼 수 있다는 제약, 콜백으로 흩어지는 흐름,
 숫자뿐인 status 코드, 끊긴 뒤 복구 같은 문제를 앱이 모두 떠안게 됩니다. 이 라이브러리는 그 일을 코루틴 API 뒤에서 대신 처리합니다.
 
@@ -52,7 +56,7 @@ Android 의 `BluetoothGatt` 를 직접 쓰면 한 번에 GATT 작업 하나만 �
 
 ### 하지 않는 것
 
-- **peripheral(서버) 역할과 광고 송출.** central 전용입니다.
+- **central 모듈의 peripheral(서버) 역할과 광고 송출.** central 모듈에는 없고 peripheral 모듈이 맡습니다([레시피](recipes/peripheral.md)).
 - **앱 수준 프로토콜 · 암호화 · 파싱.** 바이트를 주고받을 뿐입니다. 링크 암호화는 본딩으로 Android 가 처리합니다.
 - **Foreground Service 와 백그라운드 정책.** 앱이 소유합니다.
 - **권한 선언과 권한 요청 UI.** 앱이 선언하고 요청합니다.
@@ -72,7 +76,7 @@ Android 의 `BluetoothGatt` 를 직접 쓰면 한 번에 GATT 작업 하나만 �
 | compileSdk (라이브러리 빌드) | 36 |
 | 의존성 | `kotlinx-coroutines-android` 1.9.0 (`api` 로 전달되므로 앱에서 따로 선언하지 않아도 됩니다) |
 | 라이브러리 빌드 도구 | AGP 8.13.2 · Kotlin 2.0.21 · JVM 11 |
-| 좌표 | JitPack `com.github.Nucode01:nucode-ble-core-android:0.8.0`. 로컬 Maven 은 `kr.co.nucode:ble-core:<버전>` — 기존 `kr.co.nucode:ble`(1.x)와 **다른** artifactId 입니다 |
+| 좌표 | JitPack `com.github.Nucode01:nucode-ble-core-android:0.8.0`(모든 모듈 묶음). 모듈별 좌표는 [설치](install.md#21-jitpack-에서-받기). 로컬 Maven 은 `kr.co.nucode:ble-core:<버전>` — 기존 `kr.co.nucode:ble`(1.x)와 **다른** artifactId 입니다 |
 
 ## 3. 5분 빠른 시작
 

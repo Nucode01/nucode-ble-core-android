@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+공개 API 추가: 폰을 peripheral 로 쓰는 새 모듈 `ble-peripheral`(패키지 `kr.co.nucode.ble.peripheral`). central 모듈 `ble-core` 의 공개 API 는 바뀌지 않는다.
+
+### Added
+
+- `ble-peripheral` 모듈: `BlePeripheral`, `AndroidBlePeripheralFactory`, `BlePeripheralConfig`. 기준은 `peripheral/api/ble-peripheral.api`.
+- 광고: `startAdvertising(AdvertiseRequest)` · `stopAdvertising()` · `advertisingState`. legacy 광고 크기를 시작 전에 계산해 넘으면 `ADVERTISING_DATA_TOO_LARGE` 로 실패하고 잘라 내지 않는다.
+  같은 요청은 무동작, 다른 요청은 `ADVERTISING_ALREADY_RUNNING`. 기기 이름(`includeDeviceName`)은 scan response 에 싣는다. 블루투스가 꺼지면 `Idle(ADVERTISING_STOPPED_BY_ADAPTER)` 이고 다시 켜져도 다시 시작하지 않는다.
+- GATT 서버: `addService` · `removeService` · `removeAllServices` · `services`. 서비스는 차례로 등록하고, 블루투스가 다시 켜지면 모듈이 다시 올린다. 실패하면 `ServiceRestoreFailed` 사건.
+- 요청 자동 응답: 읽기(offset, `onRead`), 쓰기, 긴 쓰기 조립, CCCD 구독. 맞지 않는 요청은 오류로 답하고 `ErrorResponded` 사건을 낸다. 사건은 `events`.
+- `centrals`(연결된 central, 구독, `maxNotifyLength`), `setValue`, `notify`(`NotifyResult`). 값은 512바이트까지. 알림 값이 대상 중 한 central 의 `maxNotifyLength` 라도 넘으면 아무에게도 보내지 않고 `PAYLOAD_TOO_LARGE`.
+  `ValueScope.PerCentral` 로 central 마다 다른 값을 둔다.
+- 권한 판정: API 31 이상(targetSdk 31 이상)은 광고 `BLUETOOTH_ADVERTISE`, 서버 `BLUETOOTH_CONNECT`. 그 밖은 `BLUETOOTH` · `BLUETOOTH_ADMIN` 선언만 본다. 위치 권한은 필요 없다.
+- peripheral 전용 실패 코드 상수 `PeripheralFailureCodes`. 같은 뜻의 코드(`ADAPTER_UNAVAILABLE`, `PERMISSION_DENIED`, `PAYLOAD_TOO_LARGE` 등)는 core `FailureCode` 상수를 쓴다.
+- JitPack 모듈별 좌표 `com.github.Nucode01.nucode-ble-core-android:ble-core:<버전>` · `…:ble-peripheral:<버전>`. 기존 좌표 `com.github.Nucode01:nucode-ble-core-android:<버전>` 은 두 모듈 묶음이 된다.
+- 가이드: [레시피: 폰을 peripheral 로 쓰기](guide/recipes/peripheral.md), [설치 2.4](guide/install.md#24-peripheral-모듈).
+
 ## 0.8.0 (2026-11-11)
 
 공개 API 추가: 스캔 결과 수신 시각 `ScanResult.timestampNanos`(CANDIDATE-36c). 공개 생성자에 필수 인자가 생겨 소스와 바이너리 모두 호환되지 않는다(Breaking).

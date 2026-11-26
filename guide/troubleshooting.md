@@ -61,6 +61,8 @@ OS 가 기기를 다시 찾을 때까지 기한 없이 기다립니다. 기기�
 
 ### 검증한 것
 
+이 절은 central 모듈입니다. peripheral 모듈의 한계와 검증 범위는 [레시피: 폰을 peripheral 로 쓰기](recipes/peripheral.md#한계)에 있습니다.
+
 - **자동:** core 단위 테스트와 빌드, 공개 API 만 쓰는 sample 빌드(이 문서의 예시 포함).
 - **실기기(부분 통과):** Pixel 5a(Android 14) + nRF52840(통합 테스트 펌웨어) **한 조합에서만** 확인했습니다.
   응답 있음/없음 두 방식의 600 바이트 write, 사용자 해제 중 부분 진행과 자동 재전송 금지, 같은 옵션 중복 연결,
@@ -104,4 +106,5 @@ OS 가 기기를 다시 찾을 때까지 기한 없이 기다립니다. 기기�
 
 - [CHANGELOG](../CHANGELOG.md) — 0.2.0 변경 사항과 마이그레이션
 - [공개 API 시그니처](../core/api/ble-core.api) — 테스트가 소스와 대조하는 공개 API 기준
+- [peripheral 공개 API 시그니처](../peripheral/api/ble-peripheral.api) — peripheral 모듈의 같은 기준
 - `guide/llms-android.md` — 다른 LLM 세션에 줄 영문 API 요약(로컬 전용 문서라 git 에는 없습니다)

@@ -36,6 +36,7 @@
 | `core` | 라이브러리 (namespace `kr.co.nucode.ble`). 공개 API 기준은 `core/api/ble-core.api` |
 | `sample` | 실기기 검증용 앱. 가이드 예시 코드(`GuideSnippets.kt`)도 여기서 컴파일됩니다 |
 | `contract-runner` | 계약 시나리오 러너 소스. `core` 단위 시험(sim)과 `sample` 계측 시험(device)이 함께 씁니다 |
+| `peripheral-contract-runner` | peripheral 역할 계약(`contract/peripheral-role/`) 러너 소스. `peripheral` 단위 시험(sim)이 씁니다. `contract-runner` 의 JSON 읽기와 기대값 대조를 함께 씁니다 |
 
 구조 규칙은 `ArchitectureRulesTest` 가 단위 시험으로 강제합니다.
 
@@ -56,6 +57,12 @@
 - 값을 주지 않으면 이 저장소 옆의 `../contract` 를 씁니다. 그 폴더가 없으면 계약 시험은 건너뜁니다.
 
 계약 시험은 루트 저장소(`nucode-ble-core`)를 받은 로컬에서 돌립니다. 루트 저장소 안의 `android/` 에서 실행하면 `../contract` 가 잡힙니다. GitHub 미러 CI 에는 계약 폴더가 없어 계약 시험이 돌지 않습니다. 계약에 닿는 변경은 push 전에 로컬에서 시험합니다.
+
+peripheral 역할 계약만 돌리려면 다음을 실행합니다. 읽기 규칙 사례와 sim 시나리오를 돌리고, 시나리오마다 `CONTRACT|android|…` 줄을 시험 결과(`peripheral/build/test-results/testDebugUnitTest`)의 표준 출력에 남깁니다.
+
+```bash
+./gradlew :peripheral:testDebugUnitTest --tests 'kr.co.nucode.ble.peripheral.contract.*'
+```
 
 ## 실기기 시험
 

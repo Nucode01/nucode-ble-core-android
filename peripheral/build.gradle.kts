@@ -42,7 +42,13 @@ android {
     }
 
     sourceSets["main"].java.srcDirs("src/main/kotlin")
-    sourceSets["test"].java.srcDirs("src/test/kotlin")
+    // peripheral-contract-runner: peripheral 역할 계약 러너. 단위 테스트(sim)와 sample 계측 테스트(device)가 같은 소스를 쓴다.
+    // contract-runner 는 JSON 읽기와 기대값 대조를 고치지 않고 함께 쓰려고 넣는다. core 공개 API 만 쓴다.
+    sourceSets["test"].java.srcDirs(
+        "src/test/kotlin",
+        rootProject.file("contract-runner/src/kotlin"),
+        rootProject.file("peripheral-contract-runner/src/kotlin"),
+    )
 
     publishing {
         singleVariant("release") {

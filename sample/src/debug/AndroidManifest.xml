@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- peripheral 역할 device 실행의 중계(adb reverse 로 Mac 에 TCP 접속) 전용. release 빌드에는 넣지 않는다. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+</manifest>

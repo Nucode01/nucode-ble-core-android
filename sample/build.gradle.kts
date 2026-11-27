@@ -47,8 +47,13 @@ android {
     }
 
     sourceSets["main"].java.srcDirs("src/main/kotlin")
-    // contract-runner 는 core 단위 테스트와 같은 러너 소스다. 시나리오 파일은 test APK 의 assets 로 싣는다.
-    sourceSets["androidTest"].java.srcDirs("src/androidTest/kotlin", rootProject.file("contract-runner/src/kotlin"))
+    // contract-runner · peripheral-contract-runner 는 core · peripheral 단위 테스트와 같은 러너 소스다(같은 단위로 컴파일해 internal 을 쓴다).
+    // 시나리오 파일은 test APK 의 assets 로 싣는다.
+    sourceSets["androidTest"].java.srcDirs(
+        "src/androidTest/kotlin",
+        rootProject.file("contract-runner/src/kotlin"),
+        rootProject.file("peripheral-contract-runner/src/kotlin"),
+    )
     sourceSets["androidTest"].assets.srcDirs(bleContractDir)
 }
 

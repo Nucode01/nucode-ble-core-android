@@ -1,7 +1,11 @@
 package kr.co.nucode.ble.peripheral.contract
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
+import kr.co.nucode.ble.BleException
+import kr.co.nucode.ble.peripheral.PeripheralFailureCodes
 import kr.co.nucode.ble.contract.ContractJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -78,5 +82,25 @@ class RoleEngineTest {
         )
         assertEquals(listOf("Idle", "Advertising"), report.lanes[RoleLanes.ADVERTISING])
         assertEquals(listOf("{}", "{lab}"), report.lanes[RoleLanes.SERVICES])
+    }
+
+    @Test
+    fun `a cancelled run still closes the peripheral`() = runTest {
+        val target = simTarget()
+        val run = launch {
+            RoleEngine(target).run(
+                scenario("""[{"call": "addService", "service": "lab"}, {"await": "events", "is": "Read lab.tx", "timeoutMs": 10000}]""", "{}"),
+            )
+        }
+        advanceTimeBy(1_000)
+        run.cancel()
+        run.join()
+        val code = try {
+            target.peripheral.addService(gatt.localService("lab"))
+            null
+        } catch (e: BleException) {
+            e.failure.code
+        }
+        assertEquals(PeripheralFailureCodes.PERIPHERAL_CLOSED, code)
     }
 }

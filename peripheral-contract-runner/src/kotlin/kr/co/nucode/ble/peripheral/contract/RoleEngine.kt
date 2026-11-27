@@ -4,10 +4,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kr.co.nucode.ble.BleException
 import kr.co.nucode.ble.contract.ContractMatch
@@ -31,28 +33,32 @@ internal class RoleEngine(private val target: RoleTarget) {
         val recorders = startRecorders(log, gatt)
 
         var failure: String? = null
-        for ((index, step) in scenario.steps.withIndex()) {
-            failure = try {
-                execute(step, gatt, log)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                "러너 오류 ${e::class.java.simpleName}: ${e.message}"
-            }?.let { "steps[$index] $it" }
-            if (failure != null) break
-        }
-        if (failure == null) delay(SETTLE_MILLIS)
-        log.close()
-        recorders.forEach { it.cancel() }
-        central.onNotification = null
         try {
-            central.finish()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            // 정리 단계의 실패(중계 끊김 포함)는 판정에 넣지 않는다. 중계가 끊겼으면 러너가 실행을 멈춘다.
+            for ((index, step) in scenario.steps.withIndex()) {
+                failure = try {
+                    execute(step, gatt, log)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    "러너 오류 ${e::class.java.simpleName}: ${e.message}"
+                }?.let { "steps[$index] $it" }
+                if (failure != null) break
+            }
+            if (failure == null) delay(SETTLE_MILLIS)
         } finally {
-            target.peripheral.close()
+            log.close()
+            recorders.forEach { it.cancel() }
+            central.onNotification = null
+            // 취소돼도 정리한다. 상대 central 을 끊지 않고 peripheral 을 닫지 않으면 다음 시나리오가 그 위에서 시작한다.
+            withContext(NonCancellable) {
+                try {
+                    central.finish()
+                } catch (_: Exception) {
+                    // 정리 단계의 실패(중계 끊김 포함)는 판정에 넣지 않는다. 중계가 끊겼으면 러너가 실행을 멈춘다.
+                } finally {
+                    target.peripheral.close()
+                }
+            }
         }
 
         val lanes = log.snapshot()

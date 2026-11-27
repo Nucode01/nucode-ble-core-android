@@ -70,7 +70,13 @@ class PeripheralRoleTargetTest {
                 val report = try {
                     remote.prepare(scenario.id, scenario.gatt, repo.gattDoc(scenario.gatt.name))
                     val peripheral = AndroidBlePeripheralFactory.create(InstrumentationRegistry.getInstrumentation().targetContext)
-                    awaitAdapterReady(peripheral.adapterState)
+                    try {
+                        awaitAdapterReady(peripheral.adapterState)
+                    } catch (e: Exception) {
+                        // 엔진이 닫기 전이라 여기서 닫는다. 닫지 않으면 모듈 스레드와 어댑터 리시버가 남는다.
+                        peripheral.close()
+                        throw e
+                    }
                     RoleEngine(DeviceRoleTarget(peripheral, remote)).run(scenario)
                 } catch (e: Exception) {
                     Log.i(TAG, "CONTRACT|android|$name|verdict|FAIL|러너 오류 ${e::class.java.simpleName}: ${e.message}")

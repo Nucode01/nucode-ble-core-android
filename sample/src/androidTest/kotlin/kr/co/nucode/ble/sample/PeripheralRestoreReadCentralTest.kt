@@ -1,18 +1,14 @@
 package kr.co.nucode.ble.sample
 
-import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
-import kr.co.nucode.ble.BleUuid
 import kr.co.nucode.ble.android.AndroidBleClientFactory
 import kr.co.nucode.ble.peripheral.LocalCharacteristicRef
-import kr.co.nucode.ble.peripheral.contract.RoleCentralFailure
 import kr.co.nucode.ble.peripheral.contract.toHex
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -38,16 +34,16 @@ class PeripheralRestoreReadCentralTest {
         val client = AndroidBleClientFactory.create(InstrumentationRegistry.getInstrumentation().targetContext)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val central = BleCoreRoleCentral(client, scope)
-        fun result(step: String, value: String) = Log.i(TAG, "RESULT|$step|$value")
+        val results = DeviceCheckResults(TAG)
         try {
             awaitAdapterReady(client.adapterState)
-            val found = step("scan", ::result) { if (central.scan(LAB, SCAN_TIMEOUT_MS)) "found" else "none" }
+            val found = results.step("scan") { if (central.scan(DeviceCheckResults.LAB, SCAN_TIMEOUT_MS)) "found" else "none" }
             if (found != "found") return@runBlocking
-            step("connect", ::result) { central.connect(); "ok" } ?: return@runBlocking
+            results.step("connect") { central.connect(); "ok" } ?: return@runBlocking
             val services = client.session(central.foundId!!).services.value
-            result("services", if (services.any { it.ref.uuid == LAB }) "lab seen (${services.size})" else "lab missing (${services.map { it.ref.uuid.value }})")
-            step("read", ::result) { "ok " + central.read(LocalCharacteristicRef(LAB, LAB_TX)).toHex() }
-            step("disconnect", ::result) { central.disconnect(); "ok" }
+            results.line("services", if (services.any { it.ref.uuid == DeviceCheckResults.LAB }) "lab seen (${services.size})" else "lab missing (${services.map { it.ref.uuid.value }})")
+            results.step("read") { "ok " + central.read(LocalCharacteristicRef(DeviceCheckResults.LAB, DeviceCheckResults.LAB_TX)).toHex() }
+            results.step("disconnect") { central.disconnect(); "ok" }
         } finally {
             runCatching { central.finish() }
             scope.cancel()
@@ -55,21 +51,8 @@ class PeripheralRestoreReadCentralTest {
         }
     }
 
-    /** 단계 하나. 성공이면 결과 문자열, core 실패면 `fail <코드>` 를 남기고 null, 그 밖의 오류는 `error <설명>` 을 남기고 null. */
-    private suspend fun step(name: String, result: (String, String) -> Unit, block: suspend () -> String): String? = try {
-        block().also { result(name, it) }
-    } catch (e: RoleCentralFailure) {
-        result(name, "fail ${e.code}")
-        null
-    } catch (e: IllegalStateException) {
-        result(name, "error ${e.message}")
-        null
-    }
-
     private companion object {
         const val TAG = "BlePeripheralRestoreRead"
         const val SCAN_TIMEOUT_MS = 30_000L
-        val LAB = BleUuid(UUID.fromString("c3a70000-5b1e-4f7a-9c2d-37a1b2c3d400"))
-        val LAB_TX = BleUuid(UUID.fromString("c3a70001-5b1e-4f7a-9c2d-37a1b2c3d400"))
     }
 }

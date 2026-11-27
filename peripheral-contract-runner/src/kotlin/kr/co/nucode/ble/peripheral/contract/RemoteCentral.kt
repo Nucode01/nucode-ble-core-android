@@ -145,7 +145,7 @@ internal class RemoteCentral(private val link: RelayLink, scope: CoroutineScope)
         /** lab/peripheral-role.md §중계 메시지 기다림 상한. */
         const val RELAY_REPLY_MS = 10_000L
         const val PREPARE_REPLY_MS = 40_000L
-        const val CONNECT_REPLY_MS = 30_000L
+        const val CONNECT_REPLY_MS = 45_000L
         const val SCAN_EXTRA_MS = 5_000L
         const val RELAY_CLOSED = "relay closed"
     }

@@ -142,8 +142,8 @@ internal class BleCoreRoleCentral(private val client: BleClient, private val sco
     }
 
     private companion object {
-        /** 중계 connect 응답 상한(30초)보다 짧게. core 의 단계 상한이 다 차면(최악 38초) 러너 오류로 남는다. */
-        const val CONNECT_SETTLE_MS = 28_000L
+        /** 중계 connect 응답 상한(45초)보다 짧고 core 의 단계 상한 합(최악 38초)보다 길게. core 실패 코드가 늘 그대로 간다. */
+        const val CONNECT_SETTLE_MS = 40_000L
 
         /** core 의 끊김 정리 상한(5초) + 여유. */
         const val DISCONNECT_SETTLE_MS = 8_000L

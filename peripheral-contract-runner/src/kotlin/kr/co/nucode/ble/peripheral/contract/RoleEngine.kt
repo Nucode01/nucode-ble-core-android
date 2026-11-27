@@ -18,7 +18,7 @@ import kr.co.nucode.ble.peripheral.PeripheralEvent
 /**
  * peripheral 역할 시나리오 하나를 돌린다(contract/peripheral-role/README.md §단계 · §기록). 공개 API 만 쓰므로 sim 과 device 가 같이 쓴다.
  *
- * 순서: 기록기 구독 → 단계 → 마지막 기록이 들어올 시간([SETTLE_MILLIS]) → 기록 닫기 → 상대 central 끊기 · peripheral close → 대조.
+ * 순서: 기록기 구독 → 단계 → 마지막 기록이 들어올 시간([SETTLE_MILLIS]) → 기록 닫기 → 상대 central 정리([RoleCentral.finish]) · peripheral close → 대조.
  * 기록을 닫은 뒤에 정리해야 정리가 남기는 `Idle` · `{}` 가 판정에 들어가지 않는다.
  */
 internal class RoleEngine(private val target: RoleTarget) {
@@ -46,9 +46,11 @@ internal class RoleEngine(private val target: RoleTarget) {
         recorders.forEach { it.cancel() }
         central.onNotification = null
         try {
-            central.disconnect()
-        } catch (_: RoleCentralFailure) {
-            // 정리 단계의 실패는 판정에 넣지 않는다.
+            central.finish()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // 정리 단계의 실패(중계 끊김 포함)는 판정에 넣지 않는다. 중계가 끊겼으면 러너가 실행을 멈춘다.
         } finally {
             target.peripheral.close()
         }

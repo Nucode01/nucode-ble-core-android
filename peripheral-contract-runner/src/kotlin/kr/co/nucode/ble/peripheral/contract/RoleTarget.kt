@@ -27,8 +27,11 @@ internal interface RoleCentral {
     /** 가장 최근에 찾은 기기에 연결하고 Ready 까지 기다린다. */
     suspend fun connect()
 
-    /** 멱등. 연결이 없으면 아무 일도 하지 않는다. 러너의 정리 단계도 부른다. */
+    /** 멱등. 연결이 없으면 아무 일도 하지 않는다. */
     suspend fun disconnect()
+
+    /** 러너의 정리 단계. 연결을 끊고 구독을 비운다. device 는 단계(`perform`)와 다른 메시지(`finish`)로 보낸다. */
+    suspend fun finish() = disconnect()
 
     suspend fun read(ref: LocalCharacteristicRef): ByteArray
 

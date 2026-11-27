@@ -26,6 +26,18 @@ internal class RoleRepository(private val source: ContractSource) {
         }
     }
 
+    /** gatt 파일 JSON 그대로. device 실행의 `prepare` 가 상대 agent 에게 싣는다. */
+    fun gattDoc(name: String): Map<*, *> = ContractJson.parse(source.read("$ROOT/gatt/$name.json")) as Map<*, *>
+
+    /** 중계 메시지 읽기 규칙 사례(`format-tests/relay-cases.json`). `line` 이 있으면 그 줄을, 없으면 `message` 를 JSON 한 줄로 쓴 것을 읽는다. */
+    fun relayCases(): List<RelayCase> {
+        val doc = ContractJson.parse(source.read("$ROOT/format-tests/relay-cases.json")) as Map<*, *>
+        return (doc["cases"] as List<*>).map { it as Map<*, *> }.map { case ->
+            val line = case["line"] as String? ?: RelayMessage.encode(case["message"])
+            RelayCase(case["note"] as String, case["from"] as String, case["valid"] as Boolean, line)
+        }
+    }
+
     val scenarioNames: List<String> by lazy { jsonFiles("$ROOT/scenarios") }
 
     fun scenario(name: String): RoleScenario =
@@ -54,6 +66,8 @@ internal class RoleRepository(private val source: ContractSource) {
     } catch (e: ContractFormatException) {
         throw ContractFormatException("$path: ${e.message}")
     }
+
+    class RelayCase(val note: String, val from: String, val valid: Boolean, val line: String)
 
     class LoadCase(val group: String, val note: String, val valid: Boolean, val item: String, val doc: Any?)
 

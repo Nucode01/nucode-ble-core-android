@@ -45,7 +45,8 @@ internal class RoleReader(private val failureCodes: Set<String>) {
         )
     }
 
-    private fun step(s: Map<*, *>): RoleStep {
+    /** 시나리오 단계 하나. 중계 `perform` 의 `step` 도 이것으로 읽는다(보낸 쪽이 이미 검사했다). */
+    fun step(s: Map<*, *>): RoleStep {
         val timeout = (s["timeoutMs"] as Long?)
         s["await"]?.let { lane ->
             val ms = timeout ?: AWAIT_TIMEOUT_MS

@@ -28,6 +28,12 @@ internal class NotifySender(
     private val queue = Mutex()
     private var waiting: Pair<CentralId, CompletableDeferred<BleFailure?>>? = null
 
+    /**
+     * 시간 초과로 끝낸 알림의 늦은 `onNotificationSent` 를 기다리는 central. OS 는 그 콜백 전까지 다음 알림을 거절하고,
+     * 늦은 콜백을 다음 알림의 것으로 받으면 뒤의 보고가 한 칸씩 밀린다. 그래서 다음 알림은 이 콜백을 먼저 받아 버린다.
+     */
+    private val late = HashMap<CentralId, CompletableDeferred<BleFailure?>>()
+
     /** [abort] 마다 는다. 대기열에 들어온 뒤 끊긴 묶음은 그 원인으로 끝난다. */
     private var abortEpoch = 0
     private var abortFailure: BleFailure? = null
@@ -59,6 +65,11 @@ internal class NotifySender(
     }
 
     private suspend fun sendOne(target: Target, ref: LocalCharacteristicRef, value: ByteArray): BleFailure? {
+        // 늦은 콜백이 끝내 오지 않아도 한 번의 기한까지만 기다린다. 그 뒤 OS 가 거절하면 이번 알림의 실패로 보고된다.
+        // 기다리는 동안 central 이 끊기거나 블루투스가 꺼지면 그 실패로 끝낸다.
+        val lateEnd = late[target.central]?.let { pending -> withTimeoutOrNull(timeoutMillis) { pending.await() } }
+        late.remove(target.central)
+        if (lateEnd != null) return lateEnd
         val done = CompletableDeferred<BleFailure?>()
         waiting = target.central to done
         val code = port.notify(target.central, ref, value, target.confirm)
@@ -68,10 +79,16 @@ internal class NotifySender(
         }
         val result = withTimeoutOrNull(timeoutMillis) { done.await() }
         waiting = null
-        return if (done.isCompleted) result else PeripheralFailures.of(FailureCode.OPERATION_TIMEOUT, message = "onNotificationSent timed out")
+        if (done.isCompleted) return result
+        late[target.central] = CompletableDeferred()
+        return PeripheralFailures.of(FailureCode.OPERATION_TIMEOUT, message = "onNotificationSent timed out")
     }
 
     fun onSent(central: CentralId, status: Int) {
+        late[central]?.takeIf { !it.isCompleted }?.let {
+            it.complete(null)
+            return
+        }
         val (id, done) = waiting ?: return
         if (id != central) return
         done.complete(if (status == 0) null else notifyFailed(status, "onNotificationSent"))
@@ -79,6 +96,7 @@ internal class NotifySender(
 
     /** 끊긴 central 을 기다리던 알림은 바로 끝낸다. */
     fun onCentralLeft(central: CentralId) {
+        late.remove(central)?.complete(PeripheralFailures.of(PeripheralFailureCodes.CENTRAL_NOT_CONNECTED))
         val (id, done) = waiting ?: return
         if (id == central) done.complete(PeripheralFailures.of(PeripheralFailureCodes.CENTRAL_NOT_CONNECTED))
     }
@@ -87,6 +105,8 @@ internal class NotifySender(
     fun abort(failure: BleFailure) {
         abortEpoch++
         abortFailure = failure
+        late.values.forEach { it.complete(failure) }
+        late.clear()
         waiting?.second?.complete(failure)
     }
 

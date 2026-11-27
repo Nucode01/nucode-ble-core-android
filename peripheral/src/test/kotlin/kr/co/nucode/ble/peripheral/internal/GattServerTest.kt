@@ -342,6 +342,39 @@ class GattServerTest {
     }
 
     @Test
+    fun `a sent callback that arrives after the timeout is not taken as the next notification's`() = runTest {
+        val p = peripheral()
+        p.addService(service())
+        connect(a.value)
+        subscribe(a, notifyRef)
+        server.sentStatus = null
+        assertEquals(FailureCode.OPERATION_TIMEOUT, p.notify(notifyRef, byteArrayOf(1)).failed.getValue(a).code)
+        val second = async { p.notify(notifyRef, byteArrayOf(2)) }
+        runCurrent()
+        assertEquals("OS 가 앞 알림을 아직 보내는 중이라 다음 알림은 늦은 콜백을 기다린다", 1, server.sent.size)
+        cb.onNotificationSent(a, 0)
+        runCurrent()
+        assertEquals(2, server.sent.size)
+        assertTrue("늦은 콜백이 둘째 알림을 끝내면 안 된다", !second.isCompleted)
+        cb.onNotificationSent(a, 0)
+        assertEquals(listOf(a), second.await().sentTo)
+    }
+
+    @Test
+    fun `a sent callback that never comes back holds the next notification only up to the timeout`() = runTest {
+        val p = peripheral()
+        p.addService(service())
+        connect(a.value)
+        subscribe(a, notifyRef)
+        server.sentStatus = null
+        assertEquals(FailureCode.OPERATION_TIMEOUT, p.notify(notifyRef, byteArrayOf(1)).failed.getValue(a).code)
+        server.sentStatus = 0
+        assertEquals(listOf(a), p.notify(notifyRef, byteArrayOf(2)).sentTo)
+        assertEquals(2, server.sent.size)
+        assertEquals(listOf(a), p.notify(notifyRef, byteArrayOf(3)).sentTo)
+    }
+
+    @Test
     fun `a cancelled caller does not cut a started notification`() = runTest {
         val p = peripheral()
         p.addService(service())

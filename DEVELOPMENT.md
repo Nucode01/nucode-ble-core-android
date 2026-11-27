@@ -36,7 +36,7 @@
 | `core` | 라이브러리 (namespace `kr.co.nucode.ble`). 공개 API 기준은 `core/api/ble-core.api` |
 | `sample` | 실기기 검증용 앱. 가이드 예시 코드(`GuideSnippets.kt`)도 여기서 컴파일됩니다 |
 | `contract-runner` | 계약 시나리오 러너 소스. `core` 단위 시험(sim)과 `sample` 계측 시험(device)이 함께 씁니다 |
-| `peripheral-contract-runner` | peripheral 역할 계약(`contract/peripheral-role/`) 러너 소스. `peripheral` 단위 시험(sim)이 씁니다. `contract-runner` 의 JSON 읽기와 기대값 대조를 함께 씁니다 |
+| `peripheral-contract-runner` | peripheral 역할 계약(`contract/peripheral-role/`) 러너 소스. `peripheral` 단위 시험(sim · 중계 경유)과 `sample` 계측 시험(두 폰)이 씁니다. `contract-runner` 의 JSON 읽기와 기대값 대조를 함께 씁니다 |
 
 구조 규칙은 `ArchitectureRulesTest` 가 단위 시험으로 강제합니다.
 
@@ -82,6 +82,29 @@ peripheral 역할 계약만 돌리려면 다음을 실행합니다. 읽기 규�
 ```
 
 보드가 없으면 해당 시험은 건너뜁니다. 수동 점검 항목은 [sample/DEVICE_VERIFICATION.md](sample/DEVICE_VERIFICATION.md)에 있습니다.
+
+### peripheral 역할 계약 (두 폰)
+
+한 폰이 시험 대상 peripheral 이 되고, 다른 폰이 상대 central 이 됩니다. 두 폰은 Mac 의 중계(TCP, JSON 한 줄)로 이어집니다. 보드는 쓰지 않습니다. 중계와 두 폰의 차례는 루트 저장소의 실행 스크립트가 맡습니다. Android 쪽 진입점은 아래 두 계측 시험입니다.
+
+1. 앱과 시험 APK 를 설치합니다: `./gradlew :sample:installDebug :sample:installDebugAndroidTest`
+2. 중계 포트를 폰에 잇습니다: `adb reverse tcp:<포트> tcp:<포트>`
+3. 역할에 맞는 시험을 띄웁니다.
+
+```bash
+# 상대 central(상대 agent). 중계가 끊길 때까지 살아 있습니다.
+adb shell am instrument -w -e relay 127.0.0.1:<포트> \
+  -e class kr.co.nucode.ble.sample.PeripheralRoleCounterpartTest \
+  kr.co.nucode.ble.sample.test/androidx.test.runner.AndroidJUnitRunner
+
+# 시험 대상. 기록 줄은 logcat 태그 BleContract 에 남습니다. 고르기: -e roleScenarios <id>,<id>
+adb shell am instrument -w -e relay 127.0.0.1:<포트> \
+  -e class kr.co.nucode.ble.sample.PeripheralRoleTargetTest \
+  kr.co.nucode.ble.sample.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+- `relay` 인자가 없으면 두 시험은 건너뜁니다.
+- 중계 접속에 쓰는 INTERNET 권한은 debug 빌드(`sample/src/debug/AndroidManifest.xml`)에만 있습니다.
 
 ## CI
 

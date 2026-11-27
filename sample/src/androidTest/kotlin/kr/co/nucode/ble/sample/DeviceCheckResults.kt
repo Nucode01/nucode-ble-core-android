@@ -10,7 +10,9 @@ import kr.co.nucode.ble.peripheral.contract.RoleCentralFailure
  * 판정은 root 가 상대 폰 기록과 함께 한다.
  */
 internal class DeviceCheckResults(private val tag: String) {
-    fun line(step: String, value: Any?) = Log.i(tag, "RESULT|$step|$value")
+    fun line(step: String, value: Any?) {
+        Log.i(tag, "RESULT|$step|$value")
+    }
 
     /** 단계 하나. 성공이면 결과, core 실패면 `fail <코드>` 를 남기고 null, 상태 오류는 `error <설명>` 을 남기고 null. */
     suspend fun step(name: String, block: suspend () -> String): String? = try {

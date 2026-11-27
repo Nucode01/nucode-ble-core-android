@@ -1,5 +1,6 @@
 package kr.co.nucode.ble.peripheral.contract
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -44,18 +45,22 @@ class RoleScenarioSimTest(private val name: String) {
 
 /** 가상 시간 위의 모듈 + 가짜 플랫폼 + 가짜 central. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun TestScope.simTarget(): RoleTarget {
-    val advertiser = SimAdvertiser()
-    val server = SimServer()
+internal fun TestScope.simTarget(): RoleTarget = SimParts(StandardTestDispatcher(testScheduler)).let { it.target(it.central) }
+
+/** 모듈과 가짜 플랫폼 한 벌. [central] 은 상대 central 노릇을 하는 가짜이고, 중계 시험은 이것을 상대 agent 뒤에 둔다. */
+internal class SimParts(dispatcher: CoroutineDispatcher?) {
+    private val advertiser = SimAdvertiser()
+    private val server = SimServer()
     val runtime = PeripheralRuntime(
         config = BlePeripheralConfig(),
         adapterPort = FakeAdapterPort(),
         advertiserPort = advertiser,
         serverPort = server,
-        dispatcher = StandardTestDispatcher(testScheduler),
+        dispatcher = dispatcher,
     )
     val central = SimCentral(advertiser, server)
-    return object : RoleTarget {
+
+    fun target(central: RoleCentral): RoleTarget = object : RoleTarget {
         override val platform = "android"
         override val peripheral: BlePeripheral = runtime
         override val central: RoleCentral = central

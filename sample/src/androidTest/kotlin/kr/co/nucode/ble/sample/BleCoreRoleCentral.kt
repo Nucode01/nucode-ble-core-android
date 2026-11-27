@@ -34,6 +34,9 @@ internal class BleCoreRoleCentral(private val client: BleClient, private val sco
     override var onNotification: ((LocalCharacteristicRef) -> Unit)? = null
 
     private var found: PeripheralId? = null
+
+    /** 가장 최근 scan 으로 찾은 기기. 없으면 null. */
+    val foundId: PeripheralId? get() = found
     private val collectors = HashMap<LocalCharacteristicRef, Job>()
     private val scanStarts = ArrayDeque<Long>()
 

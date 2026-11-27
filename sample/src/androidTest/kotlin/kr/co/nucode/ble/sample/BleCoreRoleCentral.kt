@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kr.co.nucode.ble.BleClient
+import kr.co.nucode.ble.BleDisconnectReason
 import kr.co.nucode.ble.BleException
 import kr.co.nucode.ble.BleScanFilter
 import kr.co.nucode.ble.BleScanMode
@@ -17,6 +18,7 @@ import kr.co.nucode.ble.BleUuid
 import kr.co.nucode.ble.BleWriteMode
 import kr.co.nucode.ble.BleWriteOptions
 import kr.co.nucode.ble.CharacteristicRef
+import kr.co.nucode.ble.ConnectionState
 import kr.co.nucode.ble.PeripheralId
 import kr.co.nucode.ble.ScanRequest
 import kr.co.nucode.ble.ServiceRef
@@ -47,15 +49,33 @@ internal class BleCoreRoleCentral(private val client: BleClient, private val sco
         }
     }
 
+    /**
+     * core 의 connect 는 연결 시도가 시작되면 돌아온다(contract/states.md §4). 계약의 connect 는 Ready 까지이므로
+     * 상태가 Ready 가 되거나 연결 실패(Disconnected(Failed))로 끝날 때까지 기다린다.
+     */
     override suspend fun connect() {
-        val id = found ?: error("scan ok 로 찾은 기기가 없다")
-        core { client.connect(id) }
+        val session = session()
+        val before = session.connectionState.value
+        core { session.connect() }
+        if (before == ConnectionState.Ready) return
+        val settled = withTimeoutOrNull(CONNECT_SETTLE_MS) {
+            session.connectionState.first { it != before && (it == ConnectionState.Ready || it is ConnectionState.Disconnected) }
+        } ?: error("connect 뒤 ${CONNECT_SETTLE_MS}ms 안에 Ready 도 실패도 아니다(${session.connectionState.value})")
+        if (settled is ConnectionState.Disconnected) {
+            val reason = settled.reason
+            if (reason is BleDisconnectReason.Failed) throw RoleCentralFailure(reason.failure.code.value)
+            error("connect 중 연결이 끝났다: $reason")
+        }
     }
 
+    /** 다음 시나리오가 앞 링크 위에서 시작하지 않게, Disconnected 가 될 때까지 기다린다. */
     override suspend fun disconnect() {
         stopCollectors()
         val id = found ?: return
-        core { client.session(id).disconnect() }
+        val session = client.session(id)
+        core { session.disconnect() }
+        withTimeoutOrNull(DISCONNECT_SETTLE_MS) { session.connectionState.first { it is ConnectionState.Disconnected } }
+            ?: error("disconnect 뒤 ${DISCONNECT_SETTLE_MS}ms 안에 Disconnected 가 아니다(${session.connectionState.value})")
     }
 
     /** 앞 시나리오의 연결 · 구독을 정리하고, 찾은 기기도 잊는다. */
@@ -122,6 +142,11 @@ internal class BleCoreRoleCentral(private val client: BleClient, private val sco
     }
 
     private companion object {
+        /** 중계 connect 응답 상한(30초)보다 짧게. core 의 단계 상한이 다 차면(최악 38초) 러너 오류로 남는다. */
+        const val CONNECT_SETTLE_MS = 28_000L
+
+        /** core 의 끊김 정리 상한(5초) + 여유. */
+        const val DISCONNECT_SETTLE_MS = 8_000L
         const val SCAN_WINDOW_MS = 30_000L
         const val SCAN_WINDOW_MARGIN_MS = 1_000L
         const val SCAN_STARTS_BEFORE_WAIT = 3

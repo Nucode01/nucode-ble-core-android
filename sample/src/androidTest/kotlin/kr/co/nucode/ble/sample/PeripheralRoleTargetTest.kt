@@ -1,7 +1,13 @@
 package kr.co.nucode.ble.sample
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothGattServerCallback
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
+import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -9,10 +15,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kr.co.nucode.ble.AdapterState
 import kr.co.nucode.ble.contract.ContractSource
 import kr.co.nucode.ble.peripheral.BlePeripheral
@@ -53,9 +61,11 @@ class PeripheralRoleTargetTest {
         val remote = RemoteCentral(RelayLink.open(relay, "target", "android"), scope)
         val failed = mutableListOf<String>()
         var relayLost = false
+        val links = LeftoverLinks(InstrumentationRegistry.getInstrumentation().targetContext)
         try {
             for (name in names) {
                 val scenario = repo.scenario(name)
+                links.awaitGone(name)
                 Log.i(DIAG_TAG, "scenario start $name")
                 val report = try {
                     remote.prepare(scenario.id, scenario.gatt, repo.gattDoc(scenario.gatt.name))
@@ -80,6 +90,52 @@ class PeripheralRoleTargetTest {
         assertTrue("실패 ${failed.size}/${names.size}: $failed" + if (relayLost) " (중계 끊김, 남은 시나리오 안 돎)" else "", failed.isEmpty())
     }
 
+    /**
+     * 앞 시나리오의 상대 central 링크를 내리고 끝날 때까지 기다린다. iOS 는 cancelPeripheralConnection 뒤에도 ACL 을 남기고
+     * 그 링크를 내릴 공개 방법이 없다. 남은 링크 위에서 다음 연결이 LINK_TIMEOUT 으로 막혔다(두 폰 2회차 gatt-notify-too-large).
+     * 모듈의 close 는 링크를 끊지 않으므로(공개 동작) 러너가 임시 GATT 서버로 cancelConnection 을 부른다.
+     * 실행 시작 때 이미 연결돼 있던 기기(시계 등)는 [baseline] 으로 빼서 건드리지 않는다.
+     */
+    private class LeftoverLinks(private val context: Context) {
+        private val manager = context.getSystemService(BluetoothManager::class.java)
+        private val baseline = connected()
+
+        suspend fun awaitGone(next: String) {
+            val start = SystemClock.elapsedRealtime()
+            val leftover = connected() - baseline
+            if (leftover.isNotEmpty()) cancel(leftover)
+            val gone = withTimeoutOrNull(LINK_GONE_TIMEOUT_MS) {
+                while ((connected() - baseline).isNotEmpty()) delay(LINK_POLL_MS)
+                true
+            } ?: false
+            val waited = SystemClock.elapsedRealtime() - start
+            if (!gone) {
+                Log.i(DIAG_TAG, "link settle before $next: ${waited}ms 상한 초과, 남은 기기 ${connected() - baseline}")
+            } else if (waited >= LINK_POLL_MS) {
+                Log.i(DIAG_TAG, "link settle before $next: ${waited}ms")
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        private fun cancel(addresses: Set<String>) {
+            val adapter = manager?.adapter ?: return
+            val server = runCatching { manager.openGattServer(context, object : BluetoothGattServerCallback() {}) }.getOrNull() ?: return
+            try {
+                addresses.forEach { runCatching { server.cancelConnection(adapter.getRemoteDevice(it)) } }
+                Log.i(DIAG_TAG, "link cancel $addresses")
+            } finally {
+                runCatching { server.close() }
+            }
+        }
+
+        /** GATT 서버 · 클라이언트 쪽에 연결된 기기 주소. 권한은 GrantPermissionRule 이 준다. */
+        @SuppressLint("MissingPermission")
+        private fun connected(): Set<String> =
+            listOf(BluetoothProfile.GATT_SERVER, BluetoothProfile.GATT).flatMapTo(mutableSetOf()) { profile ->
+                manager?.getConnectedDevices(profile).orEmpty().map { it.address }
+            }
+    }
+
     private class DeviceRoleTarget(override val peripheral: BlePeripheral, override val central: RemoteCentral) : RoleTarget {
         override val platform = "android"
     }
@@ -88,6 +144,10 @@ class PeripheralRoleTargetTest {
         const val TAG = "BleContract"
         const val DIAG_TAG = "BleContractDiag"
         private const val ARG_ONLY = "roleScenarios"
+
+        /** 1회차 실측에서 남은 링크는 다음 connect 안(6초)에 끝났다. 상한을 넘기면 진단 줄만 남기고 진행한다. */
+        private const val LINK_GONE_TIMEOUT_MS = 15_000L
+        private const val LINK_POLL_MS = 200L
     }
 }
 

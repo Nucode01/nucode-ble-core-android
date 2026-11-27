@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -59,7 +60,7 @@ class PeripheralRoleTargetTest {
                 val report = try {
                     remote.prepare(scenario.id, scenario.gatt, repo.gattDoc(scenario.gatt.name))
                     val peripheral = AndroidBlePeripheralFactory.create(InstrumentationRegistry.getInstrumentation().targetContext)
-                    awaitReady(peripheral)
+                    awaitAdapterReady(peripheral.adapterState)
                     RoleEngine(DeviceRoleTarget(peripheral, remote)).run(scenario)
                 } catch (e: Exception) {
                     Log.i(TAG, "CONTRACT|android|$name|verdict|FAIL|러너 오류 ${e::class.java.simpleName}: ${e.message}")
@@ -83,18 +84,6 @@ class PeripheralRoleTargetTest {
         override val platform = "android"
     }
 
-    private suspend fun awaitReady(peripheral: BlePeripheral) {
-        withTimeout(5_000) {
-            peripheral.adapterState.first { state ->
-                when (state) {
-                    AdapterState.Ready -> true
-                    AdapterState.Resetting, AdapterState.Unknown -> false
-                    else -> error("Bluetooth 를 쓸 수 없다: $state")
-                }
-            }
-        }
-    }
-
     companion object {
         const val TAG = "BleContract"
         const val DIAG_TAG = "BleContractDiag"
@@ -107,6 +96,19 @@ internal fun relayArgument(): String {
     val relay = InstrumentationRegistry.getArguments().getString("relay")
     assumeTrue("Pass -e relay <host>:<port> to run the peripheral-role device runner", relay != null)
     return relay!!
+}
+
+/** 어댑터가 Ready 가 될 때까지 5초 기다린다. 쓸 수 없는 상태면 실패한다. */
+internal suspend fun awaitAdapterReady(adapterState: StateFlow<AdapterState>) {
+    withTimeout(5_000) {
+        adapterState.first { state ->
+            when (state) {
+                AdapterState.Ready -> true
+                AdapterState.Resetting, AdapterState.Unknown -> false
+                else -> error("Bluetooth 를 쓸 수 없다: $state")
+            }
+        }
+    }
 }
 
 internal fun roleRepository(): RoleRepository {

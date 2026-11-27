@@ -35,6 +35,8 @@ class PeripheralRoleCounterpartTest {
         )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
+            // 중계의 READY 줄이 곧 "단계를 받을 수 있음"이 되게, 어댑터가 Ready 인 뒤에 접속한다.
+            awaitAdapterReady(client.adapterState)
             val central = BleCoreRoleCentral(client, scope)
             Log.i(DIAG_TAG, "counterpart connect $relay")
             RoleAgent(RelayLink.open(relay, "counterpart", "android"), central, central::awaitScanWindow).run()

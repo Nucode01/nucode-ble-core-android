@@ -233,9 +233,10 @@ internal class PeripheralRuntime(
     }
 
     private suspend fun <T> command(block: suspend () -> T): T {
-        ensureOpen()
+        // 수를 먼저 올린다. 검사 뒤에 올리면 그 사이 close 가 0 을 보고 실행기를 닫아, 호출자가 PERIPHERAL_CLOSED 대신 취소를 받는다.
         activeCommands.incrementAndGet()
         try {
+            ensureOpen()
             return withContext(context) {
                 ensureOpen()
                 block()

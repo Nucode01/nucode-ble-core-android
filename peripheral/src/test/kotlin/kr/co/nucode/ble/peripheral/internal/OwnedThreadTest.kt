@@ -55,4 +55,34 @@ class OwnedThreadTest {
         assertEquals(PeripheralFailureCodes.PERIPHERAL_CLOSED, first.await())
         assertEquals(PeripheralFailureCodes.PERIPHERAL_CLOSED, second.await())
     }
+
+    /** 명령 진입과 close 가 겹쳐도 호출자는 PERIPHERAL_CLOSED 또는 결과를 받는다. 실행기가 닫혀 생긴 취소를 받으면 안 된다. */
+    @Test(timeout = 60_000)
+    fun `a command racing close fails closed and is never cancelled`() = runBlocking {
+        val wrong = mutableListOf<String>()
+        repeat(RACE_ROUNDS) { round ->
+            val p = PeripheralRuntime(BlePeripheralConfig(), FakeAdapterPort(), FakeAdvertiser(), FakeGattServer())
+            val gate = java.util.concurrent.CyclicBarrier(2)
+            val closer = Thread { gate.await(); p.close() }.apply { start() }
+            val outcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                gate.await()
+                try {
+                    p.stopAdvertising()
+                    p.startAdvertising(AdvertiseRequest())
+                    "ok"
+                } catch (e: BleException) {
+                    e.failure.code.value
+                } catch (e: Throwable) {
+                    "${e::class.java.simpleName}: ${e.message}"
+                }
+            }
+            closer.join()
+            if (outcome != "ok" && outcome != PeripheralFailureCodes.PERIPHERAL_CLOSED.value) wrong += "round $round: $outcome"
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    private companion object {
+        const val RACE_ROUNDS = 2_000
+    }
 }

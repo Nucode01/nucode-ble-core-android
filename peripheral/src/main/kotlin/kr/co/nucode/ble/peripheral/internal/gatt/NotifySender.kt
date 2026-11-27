@@ -41,11 +41,14 @@ internal class NotifySender(
     /**
      * 대기열에 넣는다. 들어온 뒤에는 호출자가 취소돼도 끝까지 간다(central 작업 큐와 같은 규칙).
      * [beforeSend] 는 차례가 왔을 때 값을 바꾸는 데 쓴다. 들어온 뒤 끊겼으면 부르지 않는다.
+     * [stillSubscribed] 는 central 마다 보낼 차례에 본다. 대기 중 구독을 해지했거나 끊긴 central 은 보내지 않고 결과에도 넣지 않는다
+     * (peripheral-api.md notify 행). 블루투스 꺼짐 · close 로 끝난 묶음은 이 검사보다 먼저 그 실패로 남긴다.
      */
     suspend fun send(
         ref: LocalCharacteristicRef,
         value: ByteArray,
         targets: List<Target>,
+        stillSubscribed: (CentralId) -> Boolean,
         beforeSend: () -> Unit,
     ): NotifyResult = withContext(NonCancellable) {
         val epoch = abortEpoch
@@ -57,31 +60,47 @@ internal class NotifySender(
             val sent = mutableListOf<CentralId>()
             val failed = LinkedHashMap<CentralId, BleFailure>()
             for (target in targets) {
-                val failure = abortFailure.takeIf { epoch != abortEpoch } ?: sendOne(target, ref, value)
-                if (failure == null) sent += target.central else failed[target.central] = failure
+                val aborted = abortFailure.takeIf { epoch != abortEpoch }
+                val outcome = when {
+                    aborted != null -> Outcome.Failed(aborted)
+                    !stillSubscribed(target.central) -> Outcome.Skipped
+                    else -> sendOne(target, ref, value, stillSubscribed)
+                }
+                when (outcome) {
+                    Outcome.Sent -> sent += target.central
+                    is Outcome.Failed -> failed[target.central] = outcome.failure
+                    Outcome.Skipped -> Unit
+                }
             }
             NotifyResult(sent, failed)
         }
     }
 
-    private suspend fun sendOne(target: Target, ref: LocalCharacteristicRef, value: ByteArray): BleFailure? {
+    private sealed interface Outcome {
+        data object Sent : Outcome
+        data object Skipped : Outcome
+        class Failed(val failure: BleFailure) : Outcome
+    }
+
+    private suspend fun sendOne(target: Target, ref: LocalCharacteristicRef, value: ByteArray, stillSubscribed: (CentralId) -> Boolean): Outcome {
         // 늦은 콜백이 끝내 오지 않아도 한 번의 기한까지만 기다린다. 그 뒤 OS 가 거절하면 이번 알림의 실패로 보고된다.
         // 기다리는 동안 central 이 끊기거나 블루투스가 꺼지면 그 실패로 끝낸다.
         val lateEnd = late[target.central]?.let { pending -> withTimeoutOrNull(timeoutMillis) { pending.await() } }
         late.remove(target.central)
-        if (lateEnd != null) return lateEnd
+        if (lateEnd != null) return Outcome.Failed(lateEnd)
+        if (!stillSubscribed(target.central)) return Outcome.Skipped
         val done = CompletableDeferred<BleFailure?>()
         waiting = target.central to done
         val code = port.notify(target.central, ref, value, target.confirm)
         if (code != 0) {
             waiting = null
-            return rejected(code)
+            return Outcome.Failed(rejected(code))
         }
         val result = withTimeoutOrNull(timeoutMillis) { done.await() }
         waiting = null
-        if (done.isCompleted) return result
+        if (done.isCompleted) return result?.let(Outcome::Failed) ?: Outcome.Sent
         late[target.central] = CompletableDeferred()
-        return PeripheralFailures.of(FailureCode.OPERATION_TIMEOUT, message = "onNotificationSent timed out")
+        return Outcome.Failed(PeripheralFailures.of(FailureCode.OPERATION_TIMEOUT, message = "onNotificationSent timed out"))
     }
 
     fun onSent(central: CentralId, status: Int) {

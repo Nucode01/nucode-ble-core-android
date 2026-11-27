@@ -375,6 +375,69 @@ class GattServerTest {
     }
 
     @Test
+    fun `a central that unsubscribes before its turn is neither sent to nor reported`() = runTest {
+        val p = peripheral()
+        p.addService(service())
+        connect(a.value, b.value)
+        subscribe(a, notifyRef)
+        subscribe(b, notifyRef)
+        server.sentStatus = null
+        val first = async { p.notify(notifyRef, byteArrayOf(1)) }
+        runCurrent()
+        val second = async { p.notify(notifyRef, byteArrayOf(2)) }
+        runCurrent()
+        subscribe(b, notifyRef, bits = 0)
+        cb.onNotificationSent(a, 0)
+        runCurrent()
+        cb.onNotificationSent(a, 0)
+        val r1 = first.await()
+        val r2 = second.await()
+        assertEquals(listOf(a), r1.sentTo)
+        assertEquals(emptyMap<CentralId, Any>(), r1.failed)
+        assertEquals(listOf(a), r2.sentTo)
+        assertEquals(emptyMap<CentralId, Any>(), r2.failed)
+        assertEquals(listOf(a.value, a.value), server.sent.map { it.central })
+    }
+
+    @Test
+    fun `a central that disconnects before its turn is neither sent to nor reported`() = runTest {
+        val p = peripheral()
+        p.addService(service())
+        connect(a.value, b.value)
+        subscribe(a, notifyRef)
+        subscribe(b, notifyRef)
+        server.sentStatus = null
+        val first = async { p.notify(notifyRef, byteArrayOf(1)) }
+        runCurrent()
+        cb.onConnectionStateChange(b, false)
+        runCurrent()
+        cb.onNotificationSent(a, 0)
+        val r = first.await()
+        assertEquals(listOf(a), r.sentTo)
+        assertEquals(emptyMap<CentralId, Any>(), r.failed)
+        assertEquals(listOf(a.value), server.sent.map { it.central })
+    }
+
+    @Test
+    fun `close during a notify returns the result with the rest failed as closed`() = runTest {
+        val p = peripheral()
+        p.addService(service())
+        connect(a.value, b.value)
+        subscribe(a, notifyRef)
+        subscribe(b, notifyRef)
+        server.sentStatus = null
+        val result = async { p.notify(notifyRef, byteArrayOf(1)) }
+        runCurrent()
+        cb.onNotificationSent(a, 0)
+        runCurrent()
+        assertEquals(2, server.sent.size)
+        p.close()
+        val r = result.await()
+        assertEquals(listOf(a), r.sentTo)
+        assertEquals(PeripheralFailureCodes.PERIPHERAL_CLOSED, r.failed.getValue(b).code)
+    }
+
+    @Test
     fun `a cancelled caller does not cut a started notification`() = runTest {
         val p = peripheral()
         p.addService(service())

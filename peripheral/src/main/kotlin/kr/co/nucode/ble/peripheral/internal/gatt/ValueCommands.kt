@@ -43,7 +43,8 @@ internal class ValueCommands(
             return NotifyResult(emptyList(), emptyMap())
         }
         // 값은 차례가 왔을 때 바꾼다. 앞 알림을 기다리는 동안 읽기가 보낼 값을 먼저 보지 않게 한다.
-        return sender.send(ref, value, targets.map { NotifySender.Target(it, confirm = registry.usesIndicate(it, ref)) }) {
+        val batch = targets.map { NotifySender.Target(it, confirm = registry.usesIndicate(it, ref)) }
+        return sender.send(ref, value, batch, stillSubscribed = { registry.isSubscribed(it, ref) }) {
             if (table.find(ref) != null) table.set(ref, value, central)
         }
     }

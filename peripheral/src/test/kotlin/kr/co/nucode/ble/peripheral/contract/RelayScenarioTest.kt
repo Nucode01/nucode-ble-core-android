@@ -34,12 +34,25 @@ class RelayScenarioTest(private val name: String) {
         val thread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val relay = TestRelay()
+        val agentEnd = java.util.Collections.synchronizedList(mutableListOf<String>())
         try {
             val parts = SimParts(thread)
             val agentLink = RelayLink.open(relay.address, "counterpart", "android")
-            scope.launch { RoleAgent(agentLink, parts.central).run() }
+            scope.launch {
+                try {
+                    RoleAgent(agentLink, parts.central).run()
+                    agentEnd += "returned"
+                } catch (e: Throwable) {
+                    agentEnd += "${e::class.java.simpleName}: ${e.message}"
+                    throw e
+                }
+            }
             val remote = RemoteCentral(RelayLink.open(relay.address, "target", "android"), scope)
-            remote.prepare(scenario.id, scenario.gatt, repo.gattDoc(scenario.gatt.name))
+            try {
+                remote.prepare(scenario.id, scenario.gatt, repo.gattDoc(scenario.gatt.name))
+            } catch (e: RelayFailure) {
+                throw AssertionError("prepare 실패 ${e.message}; 중계 위반 ${relay.violations}; 넘긴 줄 ${relay.lines.map { it.first + " " + it.second.take(80) }}; agent ${agentEnd.joinToString()}", e)
+            }
             val report = RoleEngine(parts.target(remote)).run(scenario)
             println(report)
             assertTrue(report.toString(), report.passed)

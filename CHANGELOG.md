@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-15)
 
 공개 API 추가: 폰을 peripheral 로 쓰는 새 모듈 `ble-peripheral`(패키지 `kr.co.nucode.ble.peripheral`). central 모듈 `ble-core` 의 공개 API 는 바뀌지 않는다.
+peripheral 기기 계약: Pixel 5a / Android 14 와 iPhone 두 폰으로 역할 시나리오 7개를 양방향 14/14 통과(lab/out/20261127-113752-peripheral-role).
 
 ### Added
 

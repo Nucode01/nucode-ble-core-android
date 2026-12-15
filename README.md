@@ -39,12 +39,12 @@ dependencyResolutionManagement {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.Nucode01:nucode-ble-core-android:0.8.0")
+    implementation("com.github.Nucode01:nucode-ble-core-android:0.9.0")
 }
 ```
 
-좌표 `com.github.Nucode01:nucode-ble-core-android` 는 모든 모듈을 묶은 좌표입니다. `ble-peripheral` 이 든 첫 릴리스부터 central 만 쓰는 앱은 모듈별 좌표
-`com.github.Nucode01.nucode-ble-core-android:ble-core:<버전>` 으로 peripheral 코드를 받지 않을 수 있습니다. 묶음 좌표를 써도 권한은 늘지 않습니다([설치](guide/install.md#21-jitpack-에서-받기)).
+좌표 `com.github.Nucode01:nucode-ble-core-android` 는 모든 모듈을 묶은 좌표입니다. 0.9.0 부터 central 만 쓰는 앱은 모듈별 좌표
+`com.github.Nucode01.nucode-ble-core-android:ble-core:0.9.0` 으로 peripheral 코드를 받지 않을 수 있습니다. 묶음 좌표를 써도 권한은 늘지 않습니다([설치](guide/install.md#21-jitpack-에서-받기)).
 
 로컬 Maven 으로 쓰는 법과 자세한 절차는 [설치](guide/install.md)를 봅니다.
 
@@ -62,7 +62,7 @@ dependencies {
 
 | 항목 | 상태 |
 |---|---|
-| 버전 | 0.8.0. 변경 내용은 [CHANGELOG](CHANGELOG.md) |
+| 버전 | 0.9.0. 변경 내용은 [CHANGELOG](CHANGELOG.md) |
 | 공개 API | [core/api/ble-core.api](core/api/ble-core.api) 와 [peripheral/api/ble-peripheral.api](peripheral/api/ble-peripheral.api) 가 기준이고, 단위 시험이 대조합니다 |
 | 실기기 검증 | central: Pixel 5a / Android 14 + nRF52840 시험 펌웨어 한 조합. 결과는 [실기기 검증 기록](docs/v1/android-real-device-results.md). peripheral: Pixel 5a 서버 + iPhone central 한 조합([한계](guide/recipes/peripheral.md#한계)) |
 

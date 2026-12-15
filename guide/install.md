@@ -5,9 +5,9 @@
 라이브러리는 JitPack(`https://jitpack.io`)에서 받습니다. JitPack 은 GitHub 저장소 `Nucode01/nucode-ble-core-android` 의 릴리스 태그를 빌드해 냅니다.
 저장소가 public 이라 인증 없이 받습니다.
 
-좌표는 `com.github.Nucode01:nucode-ble-core-android:0.8.0` 입니다. JitPack 빌드를 확인한 버전은 0.3.0, 0.3.1, 0.4.0, 0.5.0 입니다. 0.2.x 태그는 JitPack 에서 빌드해 보지 않았습니다.
+좌표는 `com.github.Nucode01:nucode-ble-core-android:0.9.0` 입니다. JitPack 빌드를 확인한 버전은 0.3.0, 0.3.1, 0.4.0, 0.5.0 입니다. 0.2.x 태그는 JitPack 에서 빌드해 보지 않았습니다.
 
-라이브러리는 모듈 두 개(central `ble-core`, peripheral `ble-peripheral`)로 나뉩니다. `ble-peripheral` 이 든 첫 릴리스부터 좌표는 두 가지입니다.
+라이브러리는 모듈 두 개(central `ble-core`, peripheral `ble-peripheral`)로 나뉩니다. 0.9.0 부터 좌표는 두 가지입니다.
 
 | 좌표 | 받는 것 | 쓰는 경우 |
 | --- | --- | --- |
@@ -17,7 +17,7 @@
 
 묶음 좌표를 써도 권한은 늘지 않습니다. 라이브러리 매니페스트는 권한을 선언하지 않고, 앱이 선언한 것만 씁니다.
 
-<!-- 모듈별 좌표의 groupId 는 JitPack 문서의 다중 모듈 규칙을 따른 것입니다. ble-peripheral 이 든 첫 릴리스의 JitPack 빌드로 확인하고, 다르면 이 표를 고칩니다. -->
+<!-- 모듈별 좌표의 groupId 는 JitPack 문서의 다중 모듈 규칙을 따른 것입니다. 0.9.0 의 JitPack 빌드로 확인하고, 다르면 이 표를 고칩니다. -->
 
 ## 2.2 앱에 추가하기
 
@@ -35,16 +35,16 @@ dependencyResolutionManagement {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.Nucode01:nucode-ble-core-android:0.8.0")
+    implementation("com.github.Nucode01:nucode-ble-core-android:0.9.0")
 }
 ```
 
-central 만 쓰는 앱이 모듈별 좌표로 받을 때입니다(`ble-peripheral` 이 든 첫 릴리스부터).
+central 만 쓰는 앱이 모듈별 좌표로 받을 때입니다(0.9.0 부터).
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.Nucode01.nucode-ble-core-android:ble-core:<버전>")
+    implementation("com.github.Nucode01.nucode-ble-core-android:ble-core:0.9.0")
 }
 ```
 

@@ -99,6 +99,7 @@ METHOD public final <> kr.co.nucode.ble.peripheral.AdvertiseRequest kr.co.nucode
 METHOD public final <> kr.co.nucode.ble.peripheral.AdvertisingState$Advertising kr.co.nucode.ble.peripheral.AdvertisingState$Advertising.copy(kr.co.nucode.ble.peripheral.AdvertiseRequest) throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.AdvertisingState$Idle kr.co.nucode.ble.peripheral.AdvertisingState$Idle.copy(kr.co.nucode.ble.BleFailure) throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.AttributeSecurity kr.co.nucode.ble.peripheral.LocalCharacteristic.getReadSecurity() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.AttributeSecurity kr.co.nucode.ble.peripheral.LocalCharacteristic.getSubscribeSecurity() throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.AttributeSecurity kr.co.nucode.ble.peripheral.LocalCharacteristic.getWriteSecurity() throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.BlePeripheral kr.co.nucode.ble.peripheral.android.AndroidBlePeripheralFactory.create(android.content.Context,kr.co.nucode.ble.peripheral.BlePeripheralConfig) throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.component2() throws=

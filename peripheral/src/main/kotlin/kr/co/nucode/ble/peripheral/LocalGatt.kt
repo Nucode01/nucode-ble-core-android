@@ -25,7 +25,8 @@ public class LocalService(
  *
  * 권한은 [properties] 와 [readSecurity] · [writeSecurity] 에서 정한다: Read 가 있으면 읽기, Write 둘 중 하나가 있으면 쓰기.
  * 해당 속성이 없는 쪽의 보안 값은 무시한다. `Encrypted` 접근에 필요한 페어링은 OS 가 하고, 거절은 앱 콜백 전에 OS 가 답해 [BlePeripheral.events] 에 남지 않는다.
- * Notify · Indicate 가 있으면 모듈이 구독용 CCCD(0x2902)를 붙인다. 앱은 CCCD 를 넣지 않는다.
+ * Notify · Indicate 가 있으면 모듈이 구독용 CCCD(0x2902)를 붙이고 [subscribeSecurity] 로 그 읽기 · 쓰기 권한을 정한다. 앱은 CCCD 를 넣지 않는다.
+ * 읽기만 `Encrypted` 면 페어링하지 않은 central 도 구독해 알림으로 값을 받는다. 민감한 값이면 세 보안 값을 모두 `Encrypted` 로 둔다.
  *
  * @param value 처음 값. 512바이트를 넘지 못한다.
  * @param onRead 읽기 값 공급 함수. 모듈 스레드에서 동기로 불리므로 빨리 돌아와야 한다. central 마다 offset 0 읽기에서 부르고
@@ -40,6 +41,7 @@ public class LocalCharacteristic(
     descriptors: List<LocalDescriptor> = emptyList(),
     public val readSecurity: AttributeSecurity = AttributeSecurity.Open,
     public val writeSecurity: AttributeSecurity = AttributeSecurity.Open,
+    public val subscribeSecurity: AttributeSecurity = AttributeSecurity.Open,
 ) {
     public val properties: Set<CharacteristicProperty> = Collections.unmodifiableSet(properties.toSet())
     public val descriptors: List<LocalDescriptor> = Collections.unmodifiableList(descriptors.toList())
@@ -61,7 +63,8 @@ public class LocalCharacteristic(
             onRead === other.onRead &&
             descriptors == other.descriptors &&
             readSecurity == other.readSecurity &&
-            writeSecurity == other.writeSecurity
+            writeSecurity == other.writeSecurity &&
+            subscribeSecurity == other.subscribeSecurity
 
     override fun hashCode(): Int {
         var result = uuid.hashCode()
@@ -72,12 +75,13 @@ public class LocalCharacteristic(
         result = 31 * result + descriptors.hashCode()
         result = 31 * result + readSecurity.hashCode()
         result = 31 * result + writeSecurity.hashCode()
+        result = 31 * result + subscribeSecurity.hashCode()
         return result
     }
 
     override fun toString(): String =
         "LocalCharacteristic(uuid=$uuid, properties=$properties, value=${initial.size}B, valueScope=$valueScope, " +
-            "onRead=${onRead != null}, descriptors=$descriptors, readSecurity=$readSecurity, writeSecurity=$writeSecurity)"
+            "onRead=${onRead != null}, descriptors=$descriptors, readSecurity=$readSecurity, writeSecurity=$writeSecurity, subscribeSecurity=$subscribeSecurity)"
 
     public companion object {
         /** ATT 속성 값 최대 길이. */

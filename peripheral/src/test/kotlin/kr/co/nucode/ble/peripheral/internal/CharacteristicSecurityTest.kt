@@ -29,6 +29,7 @@ class CharacteristicSecurityTest {
         val c = LocalCharacteristic(uuid, setOf(Read, WriteWithResponse))
         assertEquals(Open, c.readSecurity)
         assertEquals(Open, c.writeSecurity)
+        assertEquals(Open, c.subscribeSecurity)
         assertEquals(PERMISSION_READ or PERMISSION_WRITE, c.platformFlags().permissions)
     }
 
@@ -47,17 +48,42 @@ class CharacteristicSecurityTest {
     }
 
     @Test
+    fun `subscribe security sets the module CCCD permissions only when subscribable`() {
+        val all = listOf(Read, WriteWithResponse, WriteWithoutResponse, Notify, Indicate)
+        val subsets = (0 until (1 shl all.size)).map { mask -> all.filterIndexed { i, _ -> mask and (1 shl i) != 0 }.toSet() }
+        for (props in subsets) for (subscribe in AttributeSecurity.entries) {
+            val expected = when {
+                Notify !in props && Indicate !in props -> null
+                subscribe == Encrypted -> PERMISSION_READ_ENCRYPTED or PERMISSION_WRITE_ENCRYPTED
+                else -> PERMISSION_READ or PERMISSION_WRITE
+            }
+            val flags = LocalCharacteristic(uuid, props, subscribeSecurity = subscribe).platformFlags()
+            assertEquals("$props subscribe=$subscribe", expected, flags.cccdPermissions)
+        }
+    }
+
+    @Test
+    fun `read and write security leave the CCCD open`() {
+        val flags = LocalCharacteristic(uuid, setOf(Read, WriteWithResponse, Notify), readSecurity = Encrypted, writeSecurity = Encrypted).platformFlags()
+        assertEquals(PERMISSION_READ or PERMISSION_WRITE, flags.cccdPermissions)
+    }
+
+    @Test
     fun `security without the matching property is ignored`() {
         assertEquals(PERMISSION_READ, permissions(setOf(Read), write = Encrypted))
         assertEquals(PERMISSION_WRITE, permissions(setOf(WriteWithoutResponse), read = Encrypted))
         assertEquals(0, permissions(setOf(Notify), read = Encrypted, write = Encrypted))
+        val readOnly = LocalCharacteristic(uuid, setOf(Read), subscribeSecurity = Encrypted).platformFlags()
+        assertEquals(PERMISSION_READ, readOnly.permissions)
+        assertEquals(null, readOnly.cccdPermissions)
     }
 
     @Test
     fun `security does not change the property bits`() {
         val props = setOf(Read, WriteWithResponse, Notify)
         val open = LocalCharacteristic(uuid, props).platformFlags().properties
-        val encrypted = LocalCharacteristic(uuid, props, readSecurity = Encrypted, writeSecurity = Encrypted).platformFlags().properties
+        val encrypted = LocalCharacteristic(uuid, props, readSecurity = Encrypted, writeSecurity = Encrypted, subscribeSecurity = Encrypted)
+            .platformFlags().properties
         assertEquals(open, encrypted)
     }
 
@@ -67,10 +93,11 @@ class CharacteristicSecurityTest {
         assertEquals(open, LocalCharacteristic(uuid, setOf(Read), readSecurity = Open))
         assertNotEquals(open, LocalCharacteristic(uuid, setOf(Read), readSecurity = Encrypted))
         assertNotEquals(open, LocalCharacteristic(uuid, setOf(Read), writeSecurity = Encrypted))
+        assertNotEquals(open, LocalCharacteristic(uuid, setOf(Read), subscribeSecurity = Encrypted))
     }
 
     private companion object {
-        // android.bluetooth.BluetoothGattCharacteristic 의 공개 상수 값.
+        // android.bluetooth.BluetoothGattCharacteristic · BluetoothGattDescriptor 의 공개 상수 값(두 클래스가 같다).
         const val PERMISSION_READ = 0x01
         const val PERMISSION_READ_ENCRYPTED = 0x02
         const val PERMISSION_WRITE = 0x10

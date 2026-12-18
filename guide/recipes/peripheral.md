@@ -91,6 +91,8 @@ suspend fun startEchoServer(context: Context): BlePeripheral {
 - 권한은 `properties` 와 `readSecurity` · `writeSecurity` 에서 정해집니다. `Read` 가 있으면 읽기, Write 둘 중 하나가 있으면 쓰기를 받습니다.
   보안 기본값은 `AttributeSecurity.Open`(암호화 없음)입니다. `Encrypted` 면 암호화된 링크에서만 받고, 페어링하지 않은 central 에는 OS 가 페어링을 요청합니다.
   이 거절은 OS 가 앱 콜백 전에 답하므로 `events` 에 남지 않습니다.
+  `subscribeSecurity` 는 구독(모듈이 붙이는 CCCD)에 적용하고, Notify · Indicate 가 없으면 무시합니다.
+  읽기만 잠그면 페어링하지 않은 central 도 구독해 알림으로 값을 받습니다. 민감한 값이면 세 값을 모두 `Encrypted` 로 둡니다.
   `Notify` · `Indicate` 가 있으면 모듈이 구독용 CCCD(0x2902)를 붙입니다. 앱은 CCCD 를 넣지 않습니다.
 - descriptor 는 사용자 설명(0x2901)과 형식(0x2904)만 등록됩니다(`LocalDescriptor.userDescription`, `LocalDescriptor.presentationFormat`). 다른 UUID 는 `UNSUPPORTED_DESCRIPTOR` 입니다.
 - 같은 요청으로 이미 광고 중이면 `startAdvertising` 은 아무 일 없이 성공합니다. 다른 요청이면 `ADVERTISING_ALREADY_RUNNING` 입니다. 바꾸려면 `stopAdvertising()` 뒤 다시 시작합니다.
@@ -183,4 +185,4 @@ fun stopEchoServer(peripheral: BlePeripheral, receiver: Job) {
   서비스는 모듈이 다시 올립니다. 다시 올리지 못한 서비스는 `ServiceRestoreFailed` 사건을 내고 `services` 에서 빠집니다.
 - **central 목록.** Android 는 이 폰과 BLE 로 연결된 모든 기기를 `centrals` 에 넣습니다. 이 폰이 central 로 연결한 기기도 들어갑니다. 서버가 열린 뒤(첫 `addService`)의 연결부터 채웁니다.
 - **검증 범위.** Pixel 5a(Android 14) 서버 + iPhone central 한 조합에서 광고, 512바이트 읽기, 길이 초과 쓰기, 연속 알림, 구독, 끊김 중 알림을 확인했습니다.
-  암호화가 필요한 속성(`Encrypted`)은 실기기로 확인하지 않았습니다. 여러 central 동시 접속과 실제 블루투스 토글 뒤 재등록은 실기기로 확인하지 않았습니다(재등록은 단위 시험으로만 확인).
+  `Encrypted` 는 페어링하지 않은 central 의 접근이 막히는 것까지 실기기로 확인했습니다. 페어링을 승인한 뒤의 성공은 확인하지 않았습니다. 여러 central 동시 접속과 실제 블루투스 토글 뒤 재등록은 실기기로 확인하지 않았습니다(재등록은 단위 시험으로만 확인).

@@ -3,19 +3,22 @@
 ## Unreleased
 
 공개 API 추가: peripheral characteristic 의 읽기 · 쓰기 암호화 권한. central 모듈 `ble-core` 는 바뀌지 않는다.
-기기 확인 전이다(JVM 시험만 통과).
+기기 확인은 사람 없이 하는 단계(페어링하지 않은 central 의 읽기 · 쓰기 차단)까지다. 페어링 승인 뒤 성공과 `subscribeSecurity` 의 기기 확인은 하지 않았다.
 
 ### Breaking
 
-- `LocalCharacteristic` 생성자 끝에 기본값 있는 인자 `readSecurity` · `writeSecurity` 를 더했다. 소스는 그대로 컴파일된다.
+- `LocalCharacteristic` 생성자 끝에 기본값 있는 인자 `readSecurity` · `writeSecurity` · `subscribeSecurity` 를 더했다. 소스는 그대로 컴파일된다.
   생성자의 JVM 시그니처가 바뀌어 0.9.0 으로 컴파일한 바이너리는 다시 컴파일해야 한다. `LocalCharacteristic` 은 data class 가 아니어서 `copy()` 는 없다.
 
 ### Added
 
-- `AttributeSecurity`(`Open` 기본 · `Encrypted`)와 `LocalCharacteristic.readSecurity` · `writeSecurity`. `Encrypted` 는 Android 권한
+- `AttributeSecurity`(`Open` 기본 · `Encrypted`)와 `LocalCharacteristic.readSecurity` · `writeSecurity` · `subscribeSecurity`. `Encrypted` 는 Android 권한
   `PERMISSION_READ_ENCRYPTED` · `PERMISSION_WRITE_ENCRYPTED` 로 등록한다. 쓰기 보안은 응답 있음 · 없음 쓰기 둘 다에 적용한다.
   해당 속성(Read, Write)이 없는 쪽의 보안 값은 무시한다. 페어링 · 본딩은 OS 가 하고, 권한 없는 접근은 OS 가 앱 콜백 전에 거절해 `events` 에 남지 않는다.
-  MITM 인증 수준과 descriptor 보안은 두지 않는다. 모듈이 붙이는 CCCD 는 암호화 없이 읽기 · 쓰기를 허용한다.
+  `subscribeSecurity` 는 Notify · Indicate 가 있을 때 모듈이 붙이는 CCCD 의 읽기 · 쓰기 권한이다. `Encrypted` 면 CCCD 를
+  `PERMISSION_READ_ENCRYPTED` · `PERMISSION_WRITE_ENCRYPTED` 로 등록하고, Notify · Indicate 가 없으면 무시한다.
+  읽기만 `Encrypted` 면 페어링하지 않은 central 도 구독해 알림으로 값을 받는다(기기 확인). 민감한 값이면 세 값을 모두 `Encrypted` 로 둔다.
+  MITM 인증 수준과 앱 descriptor 보안은 두지 않는다.
 
 ## 0.9.0 (2026-12-15)
 

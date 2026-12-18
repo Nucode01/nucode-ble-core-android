@@ -14,7 +14,6 @@ import android.content.Context
 import android.os.Build
 import java.util.concurrent.ConcurrentHashMap
 import kr.co.nucode.ble.BleUuid
-import kr.co.nucode.ble.CharacteristicProperty
 import kr.co.nucode.ble.peripheral.CentralId
 import kr.co.nucode.ble.peripheral.LocalCharacteristicRef
 import kr.co.nucode.ble.peripheral.LocalService
@@ -102,16 +101,8 @@ internal class AndroidGattServer(
             local.descriptors.forEach { descriptor ->
                 characteristic.addDescriptor(BluetoothGattDescriptor(descriptor.uuid.value, BluetoothGattDescriptor.PERMISSION_READ))
             }
-            // CCCD 권한은 characteristic 보안과 별개로 열어 둔다. 잠정이며 iOS 기기 확인 결과로 정한다.
             // CCCD 가 없으면 central 의 구독이 ATT 0x0A 로 실패한다(기기 확인 5). 구독 값은 모듈이 central 마다 든다.
-            if (CharacteristicProperty.Notify in local.properties || CharacteristicProperty.Indicate in local.properties) {
-                characteristic.addDescriptor(
-                    BluetoothGattDescriptor(
-                        CCCD,
-                        BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE,
-                    ),
-                )
-            }
+            flags.cccdPermissions?.let { characteristic.addDescriptor(BluetoothGattDescriptor(CCCD, it)) }
             service.addCharacteristic(characteristic)
         }
         return service

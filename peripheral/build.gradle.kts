@@ -7,7 +7,7 @@ plugins {
 // core 와 같은 버전·태그로 낸다(요청서 D5).
 val sdkGroupId = "kr.co.nucode"
 val sdkArtifactId = "ble-peripheral"
-val sdkVersion = "0.9.0"
+val sdkVersion = "0.10.0"
 
 kotlin {
     explicitApi()

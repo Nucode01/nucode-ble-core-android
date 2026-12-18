@@ -5,7 +5,7 @@
 라이브러리는 JitPack(`https://jitpack.io`)에서 받습니다. JitPack 은 GitHub 저장소 `Nucode01/nucode-ble-core-android` 의 릴리스 태그를 빌드해 냅니다.
 저장소가 public 이라 인증 없이 받습니다.
 
-좌표는 `com.github.Nucode01:nucode-ble-core-android:0.9.0` 입니다. JitPack 빌드를 확인한 버전은 0.3.0, 0.3.1, 0.4.0, 0.5.0 입니다. 0.2.x 태그는 JitPack 에서 빌드해 보지 않았습니다.
+좌표는 `com.github.Nucode01:nucode-ble-core-android:0.10.0` 입니다. JitPack 빌드를 확인한 버전은 0.3.0, 0.3.1, 0.4.0, 0.5.0 입니다. 0.2.x 태그는 JitPack 에서 빌드해 보지 않았습니다.
 
 라이브러리는 모듈 두 개(central `ble-core`, peripheral `ble-peripheral`)로 나뉩니다. 0.9.0 부터 좌표는 두 가지입니다.
 
@@ -35,7 +35,7 @@ dependencyResolutionManagement {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.Nucode01:nucode-ble-core-android:0.9.0")
+    implementation("com.github.Nucode01:nucode-ble-core-android:0.10.0")
 }
 ```
 
@@ -44,7 +44,7 @@ central 만 쓰는 앱이 모듈별 좌표로 받을 때입니다(0.9.0 부터).
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.Nucode01.nucode-ble-core-android:ble-core:0.9.0")
+    implementation("com.github.Nucode01.nucode-ble-core-android:ble-core:0.10.0")
 }
 ```
 

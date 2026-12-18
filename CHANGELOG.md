@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (2026-12-18)
 
 공개 API 추가: peripheral characteristic 의 읽기 · 쓰기 암호화 권한. central 모듈 `ble-core` 는 바뀌지 않는다.
-기기 확인은 사람 없이 하는 단계(페어링하지 않은 central 의 읽기 · 쓰기 차단)까지다. 페어링 승인 뒤 성공과 `subscribeSecurity` 의 기기 확인은 하지 않았다.
+기기 확인: 페어링하지 않은 central 의 읽기 · 쓰기 · 구독이 OS 에서 거절되고 모듈 사건이 없는 것을 Android · iOS 대상 양쪽에서 확인했다(페어링 창은 누르지 않음).
+페어링 팝업 승인 뒤 성공은 확인하지 않았다.
 
 ### Breaking
 

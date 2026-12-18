@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+공개 API 추가: peripheral characteristic 의 읽기 · 쓰기 암호화 권한. central 모듈 `ble-core` 는 바뀌지 않는다.
+기기 확인 전이다(JVM 시험만 통과).
+
+### Breaking
+
+- `LocalCharacteristic` 생성자 끝에 기본값 있는 인자 `readSecurity` · `writeSecurity` 를 더했다. 소스는 그대로 컴파일된다.
+  생성자의 JVM 시그니처가 바뀌어 0.9.0 으로 컴파일한 바이너리는 다시 컴파일해야 한다. `LocalCharacteristic` 은 data class 가 아니어서 `copy()` 는 없다.
+
+### Added
+
+- `AttributeSecurity`(`Open` 기본 · `Encrypted`)와 `LocalCharacteristic.readSecurity` · `writeSecurity`. `Encrypted` 는 Android 권한
+  `PERMISSION_READ_ENCRYPTED` · `PERMISSION_WRITE_ENCRYPTED` 로 등록한다. 쓰기 보안은 응답 있음 · 없음 쓰기 둘 다에 적용한다.
+  해당 속성(Read, Write)이 없는 쪽의 보안 값은 무시한다. 페어링 · 본딩은 OS 가 하고, 권한 없는 접근은 OS 가 앱 콜백 전에 거절해 `events` 에 남지 않는다.
+  MITM 인증 수준과 descriptor 보안은 두지 않는다. 모듈이 붙이는 CCCD 는 암호화 없이 읽기 · 쓰기를 허용한다.
+
 ## 0.9.0 (2026-12-15)
 
 공개 API 추가: 폰을 peripheral 로 쓰는 새 모듈 `ble-peripheral`(패키지 `kr.co.nucode.ble.peripheral`). central 모듈 `ble-core` 의 공개 API 는 바뀌지 않는다.

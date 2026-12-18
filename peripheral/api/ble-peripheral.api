@@ -6,6 +6,8 @@ CONSTRUCTOR public kr.co.nucode.ble.peripheral.AdvertisingState$Idle(kr.co.nucod
 CONSTRUCTOR public kr.co.nucode.ble.peripheral.BlePeripheralConfig() throws=
 CONSTRUCTOR public kr.co.nucode.ble.peripheral.BlePeripheralConfig(long,int) throws=
 CONSTRUCTOR public kr.co.nucode.ble.peripheral.NotifyResult(java.util.List<kr.co.nucode.ble.peripheral.CentralId>,java.util.Map<kr.co.nucode.ble.peripheral.CentralId, kr.co.nucode.ble.BleFailure>) throws=
+FIELD public static final enum kr.co.nucode.ble.peripheral.AttributeSecurity kr.co.nucode.ble.peripheral.AttributeSecurity.Encrypted
+FIELD public static final enum kr.co.nucode.ble.peripheral.AttributeSecurity kr.co.nucode.ble.peripheral.AttributeSecurity.Open
 FIELD public static final enum kr.co.nucode.ble.peripheral.ValueScope kr.co.nucode.ble.peripheral.ValueScope.PerCentral
 FIELD public static final enum kr.co.nucode.ble.peripheral.ValueScope kr.co.nucode.ble.peripheral.ValueScope.Shared
 FIELD public static final int kr.co.nucode.ble.peripheral.LocalCharacteristic.MAX_ATTRIBUTE_BYTES
@@ -96,6 +98,8 @@ METHOD public final <> kr.co.nucode.ble.peripheral.AdvertiseRequest kr.co.nucode
 METHOD public final <> kr.co.nucode.ble.peripheral.AdvertiseRequest kr.co.nucode.ble.peripheral.AdvertisingState$Advertising.getRequest() throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.AdvertisingState$Advertising kr.co.nucode.ble.peripheral.AdvertisingState$Advertising.copy(kr.co.nucode.ble.peripheral.AdvertiseRequest) throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.AdvertisingState$Idle kr.co.nucode.ble.peripheral.AdvertisingState$Idle.copy(kr.co.nucode.ble.BleFailure) throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.AttributeSecurity kr.co.nucode.ble.peripheral.LocalCharacteristic.getReadSecurity() throws=
+METHOD public final <> kr.co.nucode.ble.peripheral.AttributeSecurity kr.co.nucode.ble.peripheral.LocalCharacteristic.getWriteSecurity() throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.BlePeripheral kr.co.nucode.ble.peripheral.android.AndroidBlePeripheralFactory.create(android.content.Context,kr.co.nucode.ble.peripheral.BlePeripheralConfig) throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.component2() throws=
 METHOD public final <> kr.co.nucode.ble.peripheral.LocalCharacteristicRef kr.co.nucode.ble.peripheral.PeripheralEvent$ErrorResponded.getCharacteristic() throws=
@@ -121,7 +125,10 @@ METHOD public static <> boolean kr.co.nucode.ble.peripheral.CentralId.equals-imp
 METHOD public static <> int kr.co.nucode.ble.peripheral.CentralId.hashCode-impl(java.lang.String) throws=
 METHOD public static <> java.lang.String kr.co.nucode.ble.peripheral.CentralId.constructor-impl(java.lang.String) throws=
 METHOD public static <> java.lang.String kr.co.nucode.ble.peripheral.CentralId.toString-impl(java.lang.String) throws=
+METHOD public static <> kotlin.enums.EnumEntries<kr.co.nucode.ble.peripheral.AttributeSecurity> kr.co.nucode.ble.peripheral.AttributeSecurity.getEntries() throws=
 METHOD public static <> kotlin.enums.EnumEntries<kr.co.nucode.ble.peripheral.ValueScope> kr.co.nucode.ble.peripheral.ValueScope.getEntries() throws=
+METHOD public static <> kr.co.nucode.ble.peripheral.AttributeSecurity kr.co.nucode.ble.peripheral.AttributeSecurity.valueOf(java.lang.String) throws=
+METHOD public static <> kr.co.nucode.ble.peripheral.AttributeSecurity[] kr.co.nucode.ble.peripheral.AttributeSecurity.values() throws=
 METHOD public static <> kr.co.nucode.ble.peripheral.ValueScope kr.co.nucode.ble.peripheral.ValueScope.valueOf(java.lang.String) throws=
 METHOD public static <> kr.co.nucode.ble.peripheral.ValueScope[] kr.co.nucode.ble.peripheral.ValueScope.values() throws=
 METHOD public static final <> boolean kr.co.nucode.ble.peripheral.CentralId.equals-impl0(java.lang.String,java.lang.String) throws=
@@ -129,6 +136,7 @@ TYPE public abstract interface kr.co.nucode.ble.peripheral.AdvertisingState exte
 TYPE public abstract interface kr.co.nucode.ble.peripheral.BlePeripheral extends=- implements=java.io.Closeable
 TYPE public abstract interface kr.co.nucode.ble.peripheral.PeripheralEvent extends=- implements=
 TYPE public final kr.co.nucode.ble.peripheral.AdvertiseRequest extends=java.lang.Object implements=
+TYPE public final kr.co.nucode.ble.peripheral.AttributeSecurity extends=java.lang.Enum<kr.co.nucode.ble.peripheral.AttributeSecurity> implements=
 TYPE public final kr.co.nucode.ble.peripheral.BlePeripheralConfig extends=java.lang.Object implements=
 TYPE public final kr.co.nucode.ble.peripheral.CentralId extends=java.lang.Object implements=
 TYPE public final kr.co.nucode.ble.peripheral.KnownCentral extends=java.lang.Object implements=

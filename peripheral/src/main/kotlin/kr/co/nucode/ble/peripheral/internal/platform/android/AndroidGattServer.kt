@@ -97,26 +97,12 @@ internal class AndroidGattServer(
     private fun LocalService.toPlatform(): BluetoothGattService {
         val service = BluetoothGattService(uuid.value, BluetoothGattService.SERVICE_TYPE_PRIMARY)
         characteristics.forEach { local ->
-            var properties = 0
-            var permissions = 0
-            if (CharacteristicProperty.Read in local.properties) {
-                properties = properties or BluetoothGattCharacteristic.PROPERTY_READ
-                permissions = permissions or BluetoothGattCharacteristic.PERMISSION_READ
-            }
-            if (CharacteristicProperty.WriteWithResponse in local.properties) {
-                properties = properties or BluetoothGattCharacteristic.PROPERTY_WRITE
-                permissions = permissions or BluetoothGattCharacteristic.PERMISSION_WRITE
-            }
-            if (CharacteristicProperty.WriteWithoutResponse in local.properties) {
-                properties = properties or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE
-                permissions = permissions or BluetoothGattCharacteristic.PERMISSION_WRITE
-            }
-            if (CharacteristicProperty.Notify in local.properties) properties = properties or BluetoothGattCharacteristic.PROPERTY_NOTIFY
-            if (CharacteristicProperty.Indicate in local.properties) properties = properties or BluetoothGattCharacteristic.PROPERTY_INDICATE
-            val characteristic = BluetoothGattCharacteristic(local.uuid.value, properties, permissions)
+            val flags = local.platformFlags()
+            val characteristic = BluetoothGattCharacteristic(local.uuid.value, flags.properties, flags.permissions)
             local.descriptors.forEach { descriptor ->
                 characteristic.addDescriptor(BluetoothGattDescriptor(descriptor.uuid.value, BluetoothGattDescriptor.PERMISSION_READ))
             }
+            // CCCD 권한은 characteristic 보안과 별개로 열어 둔다. 잠정이며 iOS 기기 확인 결과로 정한다.
             // CCCD 가 없으면 central 의 구독이 ATT 0x0A 로 실패한다(기기 확인 5). 구독 값은 모듈이 central 마다 든다.
             if (CharacteristicProperty.Notify in local.properties || CharacteristicProperty.Indicate in local.properties) {
                 characteristic.addDescriptor(

@@ -23,7 +23,8 @@ public class LocalService(
 /**
  * 서비스 안의 characteristic 하나. 한 서비스 안에서 같은 UUID 는 두 번 쓰지 못한다.
  *
- * 권한은 [properties] 에서 정한다: Read 가 있으면 읽기, Write 둘 중 하나가 있으면 쓰기(암호화 없음).
+ * 권한은 [properties] 와 [readSecurity] · [writeSecurity] 에서 정한다: Read 가 있으면 읽기, Write 둘 중 하나가 있으면 쓰기.
+ * 해당 속성이 없는 쪽의 보안 값은 무시한다. `Encrypted` 접근에 필요한 페어링은 OS 가 하고, 거절은 앱 콜백 전에 OS 가 답해 [BlePeripheral.events] 에 남지 않는다.
  * Notify · Indicate 가 있으면 모듈이 구독용 CCCD(0x2902)를 붙인다. 앱은 CCCD 를 넣지 않는다.
  *
  * @param value 처음 값. 512바이트를 넘지 못한다.
@@ -37,6 +38,8 @@ public class LocalCharacteristic(
     public val valueScope: ValueScope = ValueScope.Shared,
     public val onRead: ((CentralId) -> ByteArray)? = null,
     descriptors: List<LocalDescriptor> = emptyList(),
+    public val readSecurity: AttributeSecurity = AttributeSecurity.Open,
+    public val writeSecurity: AttributeSecurity = AttributeSecurity.Open,
 ) {
     public val properties: Set<CharacteristicProperty> = Collections.unmodifiableSet(properties.toSet())
     public val descriptors: List<LocalDescriptor> = Collections.unmodifiableList(descriptors.toList())
@@ -56,7 +59,9 @@ public class LocalCharacteristic(
             initial.contentEquals(other.initial) &&
             valueScope == other.valueScope &&
             onRead === other.onRead &&
-            descriptors == other.descriptors
+            descriptors == other.descriptors &&
+            readSecurity == other.readSecurity &&
+            writeSecurity == other.writeSecurity
 
     override fun hashCode(): Int {
         var result = uuid.hashCode()
@@ -65,12 +70,14 @@ public class LocalCharacteristic(
         result = 31 * result + valueScope.hashCode()
         result = 31 * result + System.identityHashCode(onRead)
         result = 31 * result + descriptors.hashCode()
+        result = 31 * result + readSecurity.hashCode()
+        result = 31 * result + writeSecurity.hashCode()
         return result
     }
 
     override fun toString(): String =
         "LocalCharacteristic(uuid=$uuid, properties=$properties, value=${initial.size}B, valueScope=$valueScope, " +
-            "onRead=${onRead != null}, descriptors=$descriptors)"
+            "onRead=${onRead != null}, descriptors=$descriptors, readSecurity=$readSecurity, writeSecurity=$writeSecurity)"
 
     public companion object {
         /** ATT 속성 값 최대 길이. */
@@ -114,6 +121,15 @@ public enum class ValueScope {
 
     /** central 마다 자기 사본. 목록에 들어올 때 그때의 기본값으로 만들고 빠질 때 지운다. Android 는 다시 접속하면 새 사본이다. */
     PerCentral,
+}
+
+/** characteristic 읽기 · 쓰기에 필요한 링크 보안. MITM 인증 수준은 iOS 에 없어 두지 않는다. */
+public enum class AttributeSecurity {
+    /** 암호화 없이 허용한다. 기본값이다. */
+    Open,
+
+    /** 암호화된 링크에서만 허용한다. 페어링하지 않은 central 의 접근에는 OS 가 페어링을 요청한다. */
+    Encrypted,
 }
 
 /** 등록한 characteristic 참조. 서비스 UUID 와 characteristic UUID 로 하나로 정해진다. */

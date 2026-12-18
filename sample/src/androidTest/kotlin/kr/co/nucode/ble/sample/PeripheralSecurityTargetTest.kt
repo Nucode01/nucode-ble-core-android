@@ -26,8 +26,9 @@ import org.junit.Test
 
 /**
  * 속성 암호화 권한의 Android 대상. 상대는 페어링하지 않은 iPhone central 이다(사람 없이 하는 단계).
- * sec 서비스에 A(Read + Write + Notify, 읽기 · 쓰기 Encrypted, 값 A0)와 B(Read + Notify, 읽기 Encrypted, 값 B0)를 올리고 광고하며 기다린다.
- * 보는 것: central 의 read · write 에 OS 페어링 요청이 뜨는지, 모듈 Read · Write 사건이 오지 않는지. 페어링 창은 누르지 않는다.
+ * sec 서비스에 A(Read + Write + Notify, 읽기 · 쓰기 Encrypted, 값 A0), B(Read + Notify, 읽기 · 구독 Encrypted, 값 B0),
+ * C(Read + Notify, 모두 Open, 값 C0, 대조군)를 올리고 광고하며 기다린다.
+ * 보는 것: central 의 read · write · 구독에 OS 페어링 요청이 뜨는지, 모듈 Read · Write 사건과 구독이 오지 않는지. 페어링 창은 누르지 않는다.
  * 사건은 logcat 태그 [TAG] 에 `+<ms> <흐름> <값>` 으로 남긴다. 판정은 하지 않는다(상대 기록과 함께 본다).
  * 인자 `securityTarget=true` 일 때만 돈다. 기다림은 `securityTargetSeconds`(기본 90).
  */
@@ -58,12 +59,19 @@ class PeripheralSecurityTargetTest {
                     setOf(CharacteristicProperty.Read, CharacteristicProperty.Notify),
                     value = byteArrayOf(0xB0.toByte()),
                     readSecurity = AttributeSecurity.Encrypted,
+                    subscribeSecurity = AttributeSecurity.Encrypted,
+                ),
+                LocalCharacteristic(
+                    SecurityCheck.SEC_C,
+                    setOf(CharacteristicProperty.Read, CharacteristicProperty.Notify),
+                    value = byteArrayOf(0xC0.toByte()),
                 ),
             ),
         )
         fun symbol(uuid: BleUuid) = when (uuid) {
             SecurityCheck.SEC_A -> "sec.a"
             SecurityCheck.SEC_B -> "sec.b"
+            SecurityCheck.SEC_C -> "sec.c"
             else -> uuid.toString()
         }
 

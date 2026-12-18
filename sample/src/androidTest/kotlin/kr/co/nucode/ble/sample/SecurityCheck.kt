@@ -16,8 +16,11 @@ internal object SecurityCheck {
     /** 읽기 · 쓰기 모두 Encrypted. 처음 값 A0. */
     val SEC_A = BleUuid(UUID.fromString("c3a70101-5b1e-4f7a-9c2d-37a1b2c3d400"))
 
-    /** Read + Notify, 읽기만 Encrypted. 처음 값 B0. */
+    /** Read + Notify, 읽기 · 구독 Encrypted. 처음 값 B0. */
     val SEC_B = BleUuid(UUID.fromString("c3a70102-5b1e-4f7a-9c2d-37a1b2c3d400"))
+
+    /** Read + Notify, 세 보안 모두 Open. 대조군. 처음 값 C0. */
+    val SEC_C = BleUuid(UUID.fromString("c3a70103-5b1e-4f7a-9c2d-37a1b2c3d400"))
 
     val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 

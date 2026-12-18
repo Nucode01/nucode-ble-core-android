@@ -28,7 +28,8 @@ import org.junit.Test
 
 /**
  * 속성 암호화 권한 확인에서 iOS 대상과 짝을 이루는 Android central. ble-core 를 거치지 않고 BluetoothGatt 로 해 GATT status 를 그대로 남긴다.
- * 순서: sec 스캔 → 연결 → 탐색 → A read → A write(응답 있음) → B CCCD 에 01 00 쓰기 → B read → 끊기.
+ * 순서: sec 스캔 → 연결 → 탐색 → A read → A write(응답 있음) → B CCCD 에 01 00 쓰기 → B read → C(대조군) CCCD 에 01 00 쓰기 → 끊기.
+ * C 는 앞의 페어링 요청 뒤에 오므로, B 구독이 막혀 페어링이 진행 중이면 C 결과도 그 영향을 받을 수 있다.
  * 페어링 요청과 본딩 상태 바뀜은 내내 남긴다. 페어링 창은 누르지 않는다. 시작 전 본딩이 있으면 남기고 지우지 않는다.
  * 결과 줄은 logcat 태그 [TAG] 에 `PROBE|android|securityCentral|<ms>|<단계>|<결과>`. 인자 `securityCentral=true` 일 때만 돈다.
  */
@@ -135,8 +136,10 @@ class PlatformSecurityCentralTest {
             val service = gatt.getService(SecurityCheck.SEC.value)
             val a = service?.getCharacteristic(SecurityCheck.SEC_A.value)
             val b = service?.getCharacteristic(SecurityCheck.SEC_B.value)
+            val c = service?.getCharacteristic(SecurityCheck.SEC_C.value)
             val cccd = b?.getDescriptor(SecurityCheck.CCCD)
-            line("services", "sec ${service != null} a ${a != null} b ${b != null} b.cccd ${cccd != null}")
+            val cccdC = c?.getDescriptor(SecurityCheck.CCCD)
+            line("services", "sec ${service != null} a ${a != null} b ${b != null} b.cccd ${cccd != null} c ${c != null} c.cccd ${cccdC != null}")
             if (a == null || b == null) return
 
             if (!step("readA", "read") { gatt.readCharacteristic(a) }) return
@@ -147,7 +150,13 @@ class PlatformSecurityCentralTest {
                 gatt.setCharacteristicNotification(b, true)
                 if (!step("subscribeB", "descriptorWrite") { writeDescriptor(gatt, cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) }) return
             }
-            step("readB", "read") { gatt.readCharacteristic(b) }
+            if (!step("readB", "read") { gatt.readCharacteristic(b) }) return
+            if (c == null || cccdC == null) {
+                line("subscribeC", "no c or cccd")
+            } else {
+                gatt.setCharacteristicNotification(c, true)
+                if (!step("subscribeC", "descriptorWrite") { writeDescriptor(gatt, cccdC, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) }) return
+            }
             line("bondAfter", SecurityCheck.bondName(device.bondState))
         } finally {
             gatt.disconnect()
